@@ -46,6 +46,7 @@ buildings = "python -m wroclaw_lidar.buildings"
 osm = "python -m wroclaw_lidar.osm"
 compare = "python -m wroclaw_lidar.compare"
 web-data = "python -m wroclaw_lidar.web_data"
+map = "python -m wroclaw_lidar.map_server"
 preview = "python -m wroclaw_lidar.preview"
 web = { cmd = "python -m http.server 8000 --bind 127.0.0.1 --directory web", depends-on = ["preview"] }
 reproduce = "python -m wroclaw_lidar.reproduce"

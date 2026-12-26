@@ -21,6 +21,9 @@ switch between classes and hillshade, and select an outline to inspect its mappe
 area. Colours represent official survey labels. The public model comparison map
 is pending.
 
+The [MapLibre version](docs/web.md) serves the same study areas from a local
+PMTiles archive. See the [reference build inventory](results/web-reference.json).
+
 ## Measured progress
 
 - [Survey inventory](results/inspection/survey.json) and [district images](docs/data-report.md).

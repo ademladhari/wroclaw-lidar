@@ -3,6 +3,7 @@
 /data/
 /tmp/
 /web/atlas.html
+/web/site/
 /Build plan*.pdf
 .env
 .env.*

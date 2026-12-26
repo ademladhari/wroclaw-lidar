@@ -144,3 +144,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked -e model python -m pytest -q tests/test_pipeline.py` passed on Windows. The tiny synthetic tile uses the sample LAZ format with a new EPSG:2177 grid. It exercises cleaning, SMRF, one CPU epoch, posterior voting, LAZ round trip, polygonization and roof matching against a synthetic rectangle. All outputs live in the temporary test directory. Seed 14. The fixed fixture originally overflowed because its offsets were in EPSG:2180. Set the survey CRS and offsets together.
 - `pixi run --locked check` passed 40 local tests with both optional torch suites skipped. Linux CI runs both torch suites in the separate model environment. Clean-checkout reproduction and release are still outstanding.
 - [CI on ab40752](https://github.com/ademladhari/wroclaw-lidar/actions/runs/52021431705) passed the Linux end-to-end smoke and Playwright checks plus lint, typing and default tests on both operating systems.
+
+## Steps 16 and 17 · local reference package
+
+- 2026-12-27 · `pixi run --locked web-data --reference` built a [reference site](web.md) from eight GUGiK areas and 8,157 OSM fragments. [Inventory](../results/web-reference.json) records the vector archive at 1,868,860 bytes. All files are below 100 MB. No model results appear.
+- `node tests/map.cjs` with the loopback server and headless Chromium passed at 1360 × 820 and 390 × 844. PMTiles range requests returned 206. One local run reached idle in 1,723 ms and 1,033 ms respectively on the i7-13700. Public timing, real comparison layers, Potree and deployment remain unchecked.

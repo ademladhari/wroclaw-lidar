@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrocław · LiDAR explorer</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11262d;color:#eef6f5;font:15px/1.45 system-ui,sans-serif}
+#map{position:absolute;inset:0}aside{position:absolute;left:22px;top:22px;width:318px;background:#10292ff5;
+padding:23px;border:1px solid #ffffff24;border-radius:17px;box-shadow:0 6px 26px #0003}
+h1{font-size:29px;font-weight:650;letter-spacing:-1px;margin:3px 0 16px}
+small{font-size:11px;letter-spacing:1.55px;font-weight:650;color:#85e7c7;text-transform:uppercase}
+select{appearance:none;cursor:pointer;background:#ffffff0f;color:white;font:inherit;width:100%;padding:11px;border:1px solid #749595;
+border-radius:8px}option{color:#10292f;background:white}label{display:block;position:relative}label:after{content:"⌄";position:absolute;right:13px;
+top:3px;pointer-events:none;color:#99dbc7;font-size:21px}
+.group{display:flex;padding:4px;gap:4px;background:#071e24;border-radius:10px;margin-top:12px}
+button{color:inherit;cursor:pointer}.group button{background:transparent;flex:1;padding:9px 5px;border:none;border-radius:7px;
+font:600 13px system-ui}.group button[aria-pressed=true]{color:#10292f;background:#a4efd5}
+#stats{font-size:14px;color:#c2d7d9;margin-top:18px}
+#stats b{font-size:20px;letter-spacing:-.3px;font-weight:540;display:block;color:white}
+#legend{margin-top:14px;font-size:13px;color:#d7e5e4}
+#legend span{display:inline-block;margin:2px 8px 2px 0}i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#home{background:none;border:none;color:#a4efd5;font-weight:bold;font-size:13px;margin:17px 0 0;padding:0}
+footer{position:absolute;right:0;bottom:0;color:#e5efee;background:#10292fe8;padding:6px 12px;font-size:12px}
+a{color:inherit}#error{position:absolute;top:0;right:0;background:#a43222}
+.maplibregl-popup{color:#10292f;z-index:5}.maplibregl-popup-content{font:14px/1.55 system-ui;
+padding:18px 22px 18px 18px;border-radius:11px;min-width:190px}.maplibregl-popup-close-button{font-size:23px}
+.maplibregl-popup a{color:#116358}.maplibregl-ctrl-bottom-right{bottom:32px}
+@media(max-width:680px){aside{top:auto;bottom:33px;left:10px;right:10px;width:auto;padding:14px 16px}
+h1{font-size:20px;margin:0 0 8px}small{float:right;font-size:9px;max-width:39%;text-align:right}
+select{padding:7px 10px}.group{margin-top:7px}.group button{padding:7px 3px}#legend{margin-top:6px;font-size:12px}
+#stats{margin-top:8px;font-size:12px}#stats b{display:inline;font-size:14px;margin-right:8px}#home{margin-top:7px}
+footer{font-size:11px}.maplibregl-ctrl-bottom-right{top:0;bottom:auto}}
+</style></head>
+<body><main id="map" aria-label="Interactive Wrocław survey"></main>
+<aside><small id="mode"></small><h1>Wrocław LiDAR</h1>
+<label><select id="district" aria-label="Study area"></select></label>
+<div class="group" id="raster"><button data-key="surface" aria-pressed="true">Hillshade</button><button data-key="classes" aria-pressed="false">Survey classes</button></div>
+<div class="group" id="vector"></div>
+<div id="stats"></div><div id="legend"></div>
+<button id="home">↗ &nbsp; Fit study area</button></aside>
+<footer>GUGiK · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="OSM-LICENCE.md">ODbL</a></footer>
+<div id="error" role="alert"></div>
+<script src="maplibre-gl.js"></script><script src="pmtiles.js"></script>
+<script>
+const $=s=>document.querySelector(s), number=n=>Number(n).toLocaleString('en-US'), pct=n=>Number.isFinite(n)?(100*n).toFixed(1)+'%':'—'
+const color=['#f46b4f','#ffc458','#31d0ac'], keys=['osm','lidar','comparison']
+const info=(s)=>$('#error').textContent=s
+async function start(){
+ const data=await fetch('areas.json').then(r=>r.json())
+ const areas=data.areas, source=new URL('survey.pmtiles',location.href).href
+ const protocol=new pmtiles.Protocol()
+ maplibregl.addProtocol('pmtiles',protocol.tile)
+ const map=new maplibregl.Map({container:'map',attributionControl:false,maxZoom:20,minZoom:11,
+ style:{version:8,sources:{survey:{type:'vector',url:'pmtiles://'+source}},
+ layers:[{id:'base',type:'background',paint:{'background-color':'#304347'}}]},center:[17.03,51.11],zoom:14})
+ map.on('error',e=>info(e.error.message))
+ map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right')
+ const popup=new maplibregl.Popup({maxWidth:'250px',offset:10})
+ let area=areas[0],raster='surface',vector=data.reference?'osm':'comparison'
+ $('#mode').textContent=data.reference?'Reference layers':'Roof comparison'
+ for(const a of areas)$('#district').add(new Option(a.name,a.slug))
+ const labels=data.reference?{osm:'OSM outlines',off:'Hide outlines'}:{comparison:'Overlap',lidar:'LiDAR',osm:'OSM',off:'Hide'}
+ for(const [key,text] of Object.entries(labels)){
+   const btn=document.createElement('button');btn.dataset.key=key;btn.textContent=text;$('#vector').append(btn)
+ }
+ const fit=()=>{
+  const b=area.corners.reduce((bounds,p)=>bounds.extend(p),new maplibregl.LngLatBounds())
+  map.fitBounds(b,{duration:0,padding:innerWidth<=680?{top:24,left:18,right:18,bottom:$('aside').offsetHeight+52}:{top:40,bottom:50,left:365,right:44}})
+ }
+ function style(){
+   popup.remove()
+   for(const button of document.querySelectorAll('.group button'))button.setAttribute('aria-pressed',[raster,vector].includes(button.dataset.key))
+   for(const key of keys)for(const suffix of ['','-border'])if(map.getLayer(key+suffix))
+     map.setLayoutProperty(key+suffix,'visibility',key===vector?'visible':'none')
+   for(const key of ['classes','surface'])map.setLayoutProperty(key,'visibility',key===raster?'visible':'none')
+   const stats=$('#stats')
+   stats.replaceChildren()
+   const title=document.createElement('b')
+   title.textContent=area.scores?'Area IoU '+pct(area.scores.area_iou):number(area.osm)+' OSM outlines'
+   stats.append(title,number(area.points)+' returns · '+area.survey.join(', '))
+   $('#legend').replaceChildren()
+   const legend=vector==='comparison'?[['< 0.50',color[0]],['0.50–0.74',color[1]],['≥ 0.75',color[2]]]:
+     raster==='classes'?[['Building','#cf542f'],['Vegetation','#176c4c'],['Ground','#c4ab7a'],['Water','#2474b1']]:[]
+   for(const [text,fill] of legend){const tag=document.createElement('span'),chip=document.createElement('i');chip.style.background=fill;tag.append(chip,text);$('#legend').append(tag)}
+   if(vector==='osm')$('#legend').append(document.createTextNode('OSM · '+data.osmDate.slice(0,10)))
+ }
+ function switchArea(){
+   area=areas.find(a=>a.slug===$('#district').value)
+   for(const key of ['classes','surface']){
+     const opt={url:area.slug+'-'+key+'.png',coordinates:area.corners}
+     if(map.getSource(key))map.getSource(key).updateImage(opt)
+     else {map.addSource(key,{type:'image',...opt});map.addLayer({id:key,type:'raster',source:key,paint:{'raster-fade-duration':0,'raster-opacity':key==='surface'?.68:1}})}
+   }
+   for(const key of (data.reference?['osm']:keys)){
+     const fill=key==='comparison'?['step',['coalesce',['get','pair_iou'],['get','best_iou'],0],color[0],0.5,color[1],0.75,color[2]]:key==='osm'?'#65f7ea':'#ffb875'
+     if(!map.getLayer(key)){
+       map.addLayer({id:key,type:'fill',source:'survey','source-layer':key,paint:{'fill-color':fill,'fill-opacity':key==='comparison'?0.77:0.18}})
+       map.addLayer({id:key+'-border',type:'line',source:'survey','source-layer':key,paint:{'line-color':key==='comparison'?'#183841':fill,'line-width':1.4}})
+     }
+     for(const suffix of ['','-border'])map.setFilter(key+suffix,['==',['get','district'],area.name])
+   }
+   style();fit()
+ }
+ map.once('load',()=>{
+   switchArea()
+   $('#home').onclick=fit;$('#district').onchange=switchArea
+   for(const btn of document.querySelectorAll('.group button'))btn.onclick=()=>{
+     if(btn.parentElement.id==='raster')raster=btn.dataset.key;else vector=btn.dataset.key
+     style()
+   }
+   map.on('click',event=>{
+     if(vector==='off')return
+     const f=map.queryRenderedFeatures(event.point,{layers:[vector]})[0];if(!f)return
+     const p=f.properties,body=document.createElement('div')
+     function line(text,tag='div'){const el=document.createElement(tag);el.textContent=text;body.append(el);return el}
+     line(p.district,'strong')
+     if(vector==='osm'){
+       line(p.building==='yes'?'Building':p.building);line(number(Math.round(p.area_m2))+' m²')
+       const a=line('View on OpenStreetMap','a');a.href='https://www.openstreetmap.org/'+p.osm_type+'/'+p.osm_id;a.target='_blank';a.rel='noopener'
+     }else{
+       if(vector==='comparison'){line('Best IoU '+pct(p.best_iou));line('Paired IoU '+pct(p.pair_iou));line(p.reason)}
+       if(Number.isFinite(p.roof_med_m))line('Median roof '+p.roof_med_m.toFixed(1)+' m')
+       if(Number.isFinite(p.roof_max_m))line('Maximum '+p.roof_max_m.toFixed(1)+' m')
+     }
+     line('Survey '+area.survey.join(', '))
+     popup.setLngLat(event.lngLat).setDOMContent(body).addTo(map)
+   })
+   map.once('idle',()=>document.body.dataset.ready='true')
+ })
+}
+start().catch(e=>info(e.message))
+</script></body></html>

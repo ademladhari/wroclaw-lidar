@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27T00:25:58.559152+01:00",
+  "reference": true,
+  "commit": "d75785a97f3029fbd92e018e19729542f6c44909",
+  "config": "src/wroclaw_lidar/web_data.py",
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "seed": null,
+  "features": {
+    "osm": 8157
+  },
+  "crs": "EPSG:3857 vector tiles",
+  "archive_sha256": "322918557ed25cadc3fda997202ea9f2dd7b64b163667d1c9a779da31865ce71",
+  "bytes": {
+    "areas.json": 2440,
+    "biskupin-classes.png": 325058,
+    "biskupin-surface.png": 1374594,
+    "fabryczna-classes.png": 339458,
+    "fabryczna-surface.png": 1274380,
+    "index.html": 9197,
+    "kozanow-classes.png": 310368,
+    "kozanow-surface.png": 1313683,
+    "LICENSE.txt": 5984,
+    "maplibre-gl.css": 70024,
+    "maplibre-gl.js": 1060736,
+    "nadodrze-classes.png": 285656,
+    "nadodrze-surface.png": 1297886,
+    "odra-classes.png": 273365,
+    "odra-surface.png": 1240815,
+    "OSM-LICENCE.md": 961,
+    "park-szczytnicki-classes.png": 253118,
+    "park-szczytnicki-surface.png": 1373445,
+    "pmtiles-LICENSE.txt": 1713,
+    "pmtiles.js": 20229,
+    "sepolno-classes.png": 304246,
+    "sepolno-surface.png": 1262348,
+    "stare-miasto-classes.png": 382132,
+    "stare-miasto-surface.png": 1785646,
+    "survey.pmtiles": 1868860
+  }
+}
