@@ -2,8 +2,11 @@
 
 import hashlib
 import json
+import os
 import subprocess
+import sys
 import time
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -103,50 +106,61 @@ def labelled(source: Any, heights: Array, labels: Array, confidence: Array, head
     return out
 
 
-def classify_sheet(
-    sheet: Sheet, predict: Predictor, cfg: dict[str, Any], stats: dict[str, float], path: Path
-) -> int:
+def windows(
+    sheet: Sheet, parts_wanted: set[str], cfg: dict[str, Any]
+) -> Iterator[tuple[int, int, Any, Array, Array]]:
     with np.load(metadata(sheet)) as data:
         origins, parts, counts = data["origins"], data["split"], data["histogram"].sum(1)
     with laspy.open(sheet.path) as source:
-        header = header_for(source.header, cfg)
+        header = source.header
     groups: dict[int, list[tuple[Any, Array]]] = {}
-    for p, hag, ids in iter_chunks(sheet, set(PARTS)):
+    for p, hag, ids in iter_chunks(sheet, parts_wanted):
         order = np.argsort(ids, kind="stable")
         tiles, offsets = np.unique(ids[order], return_index=True)
         for k, idx in zip(tiles, np.split(order, offsets[1:]), strict=True):
             groups.setdefault(int(k), []).append((p[idx], hag[idx]))
     margin = cfg["halo_m"]
-    with laspy.open(path, mode="w", header=header) as writer:
-        for i, (left, bottom) in enumerate(origins):
-            x, y = int(left), int(bottom)
-            if not counts[i]:
+    for i, (left, bottom) in enumerate(origins):
+        x, y = int(left), int(bottom)
+        if not counts[i] or PARTS[parts[i]] not in parts_wanted:
+            continue
+        records = groups[i]
+        p = laspy.ScaleAwarePointRecord(
+            np.concatenate([a.array for a, _ in records]),
+            records[0][0].point_format,
+            header.scales,
+            header.offsets,
+        )
+        heights = np.concatenate([h for _, h in records])
+        if len(p) != counts[i]:
+            raise ValueError("Core size mismatch")
+        rows = [inputs(p, heights, x, y)]
+        neighbors = (np.abs(origins - [x, y]).max(1) <= 50) & (parts == parts[i])
+        for j in np.flatnonzero(neighbors):
+            if i == j:
                 continue
-            records = groups[i]
-            p = laspy.ScaleAwarePointRecord(
-                np.concatenate([a.array for a, _ in records]),
-                records[0][0].point_format,
-                header.scales,
-                header.offsets,
-            )
-            heights = np.concatenate([h for _, h in records])
-            if len(p) != counts[i]:
-                raise ValueError("Core size mismatch")
-            rows = [inputs(p, heights, x, y)]
-            neighbors = (np.abs(origins - [x, y]).max(1) <= 50) & (parts == parts[i])
-            for j in np.flatnonzero(neighbors):
-                if i == j:
-                    continue
-                for other, h in groups.get(int(j), []):
-                    mask = (
-                        (other.x >= x - margin)
-                        & (other.x < x + 50 + margin)
-                        & (other.y >= y - margin)
-                        & (other.y < y + 50 + margin)
-                    )
-                    if mask.any():
-                        rows.append(inputs(other[mask], h[mask], x, y))
-            window = np.concatenate(rows)
+            for other, h in groups.get(int(j), []):
+                mask = (
+                    (other.x >= x - margin)
+                    & (other.x < x + 50 + margin)
+                    & (other.y >= y - margin)
+                    & (other.y < y + 50 + margin)
+                )
+                if mask.any():
+                    rows.append(inputs(other[mask], h[mask], x, y))
+        window = np.concatenate(rows)
+        yield x, y, p, heights, window
+
+
+def classify_sheet(
+    sheet: Sheet, predict: Predictor, cfg: dict[str, Any], stats: dict[str, float], path: Path
+) -> int:
+    with np.load(metadata(sheet)) as data:
+        counts = data["histogram"].sum(1)
+    with laspy.open(sheet.path) as source:
+        header = header_for(source.header, cfg)
+    with laspy.open(path, mode="w", header=header) as writer:
+        for x, y, p, heights, window in windows(sheet, set(PARTS), cfg):
             labels, probs = vote(
                 [(np.arange(len(window)), window)],
                 len(window),
@@ -163,12 +177,21 @@ def classify_sheet(
 
 
 def main() -> None:
+    table = Path("results/models.json")
+    evaluation = Path("results/evaluation.json")
+    if not table.exists() or not evaluation.exists():
+        raise SystemExit("Finish validation selection and final evaluation first.")
+    gpu = Path(".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
+    if Path(sys.prefix).resolve() != Path(".venv").resolve():
+        if not gpu.is_file():
+            raise SystemExit("Prepare the GPU environment using docs/training.md")
+        subprocess.run([str(gpu), "-m", "wroclaw_lidar.infer"], check=True)
+        return
     import torch
 
-    table = Path("results/models.json")
-    if not table.exists() or not Path("results/evaluation.md").exists():
-        raise SystemExit("Finish validation selection and final evaluation first.")
     report = json.loads(table.read_text())
+    if json.loads(evaluation.read_text())["models"] != report["winner"]:
+        raise ValueError("Selected model differs from final evaluation")
     winner = next(r for r in report["runs"] if r["run"] == report["winner"])
     predictor = Predictor(RUNS / winner["run"], winner["checkpoint"])
     stats = json.loads(Path("results/blocks.json").read_text())["intensity"]

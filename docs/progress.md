@@ -119,6 +119,7 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.
 - The new GPU environment passed `uv pip check` and a CUDA tensor calculation on the RTX 5060. `pixi run --locked check` passed 40 tests including posterior averaging, padding and missing votes. The integration test round-trips the buffered training tile through LAZ and checks all original fields, the CRS and three extra dimensions. Full-area inference has not run.
+- 2026-12-27 · `pixi run --locked check` passed 43 tests. `pixi run --locked evaluate` reported missing models, corrected baseline and eight labels without opening the test sets. `pixi run --locked infer` correctly stopped before inference. The final commands are unverified on real test data. After the first pass, verify label integrity, score the corrected baseline and run evaluation once with the frozen selection. Review the 30 error images and document causes. Then run inference, buildings and comparison.
 - `pixi run --locked check` passed 37 tests with the optional torch suite skipped in the geospatial environment. Synthetic tests cover roof heights, mask area, tiny components, one-to-one pairing, the 0.5 threshold, wall sharing and empty layers. The comparison module still needs the real evaluation, mismatch review, report and figures.
 
 ## Step 14 checks · independent reference layer
@@ -136,3 +137,4 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - `pixi run --locked -e model python -m pytest -q tests/test_pipeline.py` passed on Windows. The tiny synthetic tile uses the sample LAZ format with a new EPSG:2177 grid. It exercises cleaning, SMRF, one CPU epoch, posterior voting, LAZ round trip, polygonization and roof matching against a synthetic rectangle. All outputs live in the temporary test directory. Seed 14. The fixed fixture originally overflowed because its offsets were in EPSG:2180. Set the survey CRS and offsets together.
 - `pixi run --locked check` passed 40 local tests with both optional torch suites skipped. Linux CI runs both torch suites in the separate model environment. Clean-checkout reproduction and release are still outstanding.
+- [CI on ab40752](https://github.com/ademladhari/wroclaw-lidar/actions/runs/52021431705) passed the Linux end-to-end smoke and Playwright checks plus lint, typing and default tests on both operating systems.

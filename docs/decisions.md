@@ -72,3 +72,9 @@
 ## Offline preview
 
 - Make a standalone quality-control atlas from the verified survey and OSM data while training is pending. Keep the display in EPSG:2177 with no external basemap requests. It uses the official highest-return image and a hillshade for context. Leave the production MapLibre, PMTiles, Potree and deployment checks open. Avoid giving an agreement score to official labels or colouring OSM with simulated model output.
+
+## Final evaluation protocol · 2026-12-27
+
+- Check the exported annotation hashes before aligning corrected records. Use the first pass for final scoring. The blind repeat is only for measuring consistency. Keep check results separate from the training runs. Freeze the winner before reading a test point.
+- Score every retained return on the two held-out splits. Reuse predictions for the eight corrected cores with their edited targets. Use the previously scored corrected geometry baseline, whose context stops at the annotation boundary. Count the official self-comparison only as an alignment check. Compute mean IoU over classes present in either prediction or reference. Rank the selected model's worst 30 cores once each, preferring the human reference when available. A disagreement image is evidence for review and cannot by itself prove a temporal change.
+- Run PDAL in separate per-sheet processes and CUDA in the local GPU environment. Cache intermediate tables and images under data/final to resume an interrupted evaluation. Reject changed inputs and prevent a second run after the aggregate is written.
