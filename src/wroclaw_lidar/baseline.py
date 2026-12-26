@@ -1,9 +1,12 @@
 """Geometry-only SMRF baseline. Fit thresholds on validation cores only."""
 
 import argparse
+import faulthandler
+import hashlib
 import json
 import platform
 import subprocess
+import sys
 import time
 from collections.abc import Iterator
 from datetime import datetime
@@ -27,6 +30,19 @@ VALIDATION = Path("results/baseline-validation.json")
 GEOMETRY = np.dtype(
     [("X", "f8"), ("Y", "f8"), ("Z", "f8"), ("ReturnNumber", "u1"), ("NumberOfReturns", "u1")]
 )
+
+
+def fingerprint() -> str:
+    digest = hashlib.sha256()
+    for path in (
+        CONFIG,
+        Path(__file__),
+        Path("results/preparation.json"),
+        Path("config/classes.yaml"),
+        Path("pixi.lock"),
+    ):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def geometry(points: Any) -> Array:
@@ -90,10 +106,12 @@ def classify(data: Array, span: Array, t: dict[str, float]) -> Array:
     return prediction
 
 
-def validation_tiles() -> Iterator[tuple[str, Array, Array, Array]]:
+def validation_tiles(source: str) -> Iterator[tuple[str, Array, Array, Array]]:
     # Group once per source. Never feed source class or official HAG into PDAL.
     lookup = mapping()
     for sheet in load(MANIFEST):
+        if sheet.sheet_id != source:
+            continue
         with np.load(metadata(sheet)) as index:
             origins = index["origins"]
             ids = np.flatnonzero(index["split"] == 1)
@@ -143,6 +161,7 @@ def evaluate(
     matrices = np.zeros((len(candidates), 5, 5), dtype=np.int64)
     count = 0
     for name, xyz, truth, _ in tiles:
+        print(name, flush=True)
         try:
             data = features(xyz, config)
             heights = relief(data)
@@ -154,7 +173,12 @@ def evaluate(
         count += 1
         if not count % 25:
             print(f"{count} cores", flush=True)
-    elapsed = time.perf_counter() - start
+    return aggregate(matrices, candidates, count, time.perf_counter() - start)
+
+
+def aggregate(
+    matrices: Array, candidates: list[dict[str, float]], count: int, elapsed: float
+) -> dict[str, Any]:
     results = []
     for matrix, t in zip(matrices, candidates, strict=True):
         values = scores(matrix)
@@ -165,6 +189,7 @@ def evaluate(
         config=CONFIG.as_posix(),
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         hardware=platform.processor(),
+        fingerprint=fingerprint(),
         seed=None,
         classes=NAMES,
         crs="EPSG:2177",
@@ -187,12 +212,51 @@ def corrected_tiles(cfg: dict[str, Any]) -> Iterator[tuple[str, Array, Array, Ar
 
 
 def main() -> None:
+    faulthandler.enable()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corrected", action="store_true")
+    parser.add_argument("--sheet", help=argparse.SUPPRESS)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-    if not args.corrected:
-        result = evaluate(validation_tiles(), cfg)
+    cache = Path("data/baseline")
+    cache.mkdir(parents=True, exist_ok=True)
+    if args.sheet:
+        if args.sheet not in {s.sheet_id for s in load(MANIFEST)}:
+            raise ValueError("Invalid sheet")
+        result = evaluate(validation_tiles(args.sheet), cfg)
+        (cache / f"{args.sheet}.json").write_text(json.dumps(result), encoding="utf-8")
+    elif not args.corrected:
+        matrices = np.zeros((len(cfg["candidates"]), 5, 5), dtype=np.int64)
+        count = 0
+        seconds = 0.0
+        for sheet in load(MANIFEST):
+            with np.load(metadata(sheet)) as data:
+                if 1 not in data["split"]:
+                    continue
+            path = cache / f"{sheet.sheet_id}.json"
+            if not (
+                args.resume
+                and path.exists()
+                and json.loads(path.read_text()).get("fingerprint") == fingerprint()
+            ):
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "wroclaw_lidar.baseline",
+                        "--sheet",
+                        sheet.sheet_id,
+                    ],
+                    check=True,
+                )
+            part = json.loads(path.read_text())
+            if [r["thresholds"] for r in part["candidates"]] != cfg["candidates"]:
+                raise ValueError("Stale baseline cache")
+            matrices += np.asarray([r["matrix"] for r in part["candidates"]])
+            count += part["cores"]
+            seconds += part["wall_seconds"]
+        result = aggregate(matrices, cfg["candidates"], count, seconds)
         expected = sum(json.loads(Path("results/classes.json").read_text())["counts"]["validation"])
         if result["points"] != expected:
             raise ValueError("Not all validation points scored")
