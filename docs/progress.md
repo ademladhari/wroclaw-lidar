@@ -79,3 +79,13 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - `pixi run --locked labels` used the aggregate tables from c3cea84 with [classes.yaml](../config/classes.yaml) on i7-13700, no random sampling. All five labels occur in all four splits. See [class balance](data-report.md#project-class-balance) and [loss weights](../results/classes.json).
 - `pixi run --locked check` passed Ruff, mypy and 17 tests. Mapping was checked on the sample LAZ and water code 9. Altering non-training counts left all loss weights unchanged.
+
+## Step 6 · awaiting manual annotation
+
+- `pixi run --locked annotation export` on 2026-12-26 used [eight test cores](../config/annotation.yaml) on CPU without random sampling. Each prefilled LAZ round-tripped exactly, totalling 1,280,745 returns. Files live under `data/annotation/`. Keep the originals and the local manifest intact.
+- [Two-page field guide](../labels/field-guide.pdf) rendered and inspected on both pages. See [annotation log](../labels/notes.md). The bridge deck belongs to other in the corrected reference. Tile 08 contains stored construction materials. Active construction was not confirmed.
+- `pixi run --locked check` passed 25 local tests. `pixi run annotation check` correctly reported eight missing human corrections. `pixi run annotation repeat` correctly reported both missing repeat labels. One week after the first pass, repeat 04-biskupin and 07-odra from the original prefilled files.
+
+### Test access register
+
+- 2026-12-26 · Step 6 only. Reviewed original classification plots and RGB over the seven normal test areas and eight additional candidate cores to select annotation examples. Exported the eight configured test cores and checked their counts and previews. No model selection or scoring. Sępolno remained excluded. Per-file export and validation events are logged locally in `data/test-access.jsonl`.

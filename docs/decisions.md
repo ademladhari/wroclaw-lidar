@@ -34,3 +34,9 @@
 
 - Use contiguous target indices 0 through 4 in model code. Preserve conventional LAS codes 1, 2, 5, 6, 9 in annotation files so the project categories remain distinguishable in CloudCompare. Code 5 combines all vegetation heights. Unrecognised codes map to other after cleaning. Class 6 remains building for training even where bridges are included. Analyse these errors separately.
 - Use inverse square root of training frequency with mean weight one to moderate the influence of rare water labels. Validation, test and unseen frequencies are descriptive only.
+
+## Step 6 · 2026-12-26
+
+- Pick one example from every ordinary test area plus an industrial materials yard. Do not use the separately held-out district. Tile 08 shows stacked materials and nearby structures, but the survey does not establish an active construction project. Keep the distinction in the guide.
+- Bridges are engineering structures, so the human reference assigns them to other for building footprint evaluation. Retain the source code 6 as building in training and document bridge errors. Repeat the roof and canopy case and the bridge scene to assess consistency.
+- The [CloudCompare segmentation tool](https://cloudcompare.org/doc/wiki/index.php?title=Interactive_Segmentation_Tool) supports [assigning a class without removing points](https://www.cloudcompare.org/release/notes/20220330/index.html). Compare the full point records except class bits after normalizing scaled coordinates and matching reordered records. Preserve both annotation passes separately.

@@ -1,0 +1,13 @@
+crs: EPSG:2177
+vertical: PL-EVRF2007-NH
+split: test
+repeat: [04-biskupin, 07-odra]
+tiles:
+  01-stare-miasto: [6432250, 5664600]
+  02-nadodrze: [6432300, 5665350]
+  03-kozanow: [6428100, 5667900]
+  04-biskupin: [6437100, 5662900]
+  05-park-szczytnicki: [6435600, 5664100]
+  06-fabryczna: [6429250, 5664350]
+  07-odra: [6432850, 5664950]
+  08-worksite: [6429250, 5664400]

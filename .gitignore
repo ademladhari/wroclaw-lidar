@@ -12,6 +12,7 @@ __pycache__/
 *.laz
 !tests/fixtures/*.laz
 !labels/*.laz
+!labels/repeat/*.laz
 *.osm.pbf
 *.ckpt
 *.pt
