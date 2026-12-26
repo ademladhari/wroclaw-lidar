@@ -3,7 +3,18 @@ import pytest
 import yaml
 
 from wroclaw_lidar.dataset import Blocks, transform
-from wroclaw_lidar.pack import CONFIG, FIELDS
+from wroclaw_lidar.pack import CONFIG, FIELDS, cap_density
+
+
+def test_density_cap_is_per_cell_across_chunks() -> None:
+    rows = np.zeros(13, dtype=FIELDS)
+    rows["x"] = [0, 0, 0, 99, 99, 0, 100, 100, 100, 100, 101, 101, 101]
+    rows["y"][-1] = 100
+    keys = np.arange(13, dtype=float)[::-1]
+    first = cap_density(None, rows[:8], keys[:8], 4)
+    kept, _ = cap_density(first, rows[8:], keys[8:], 4)
+    np.testing.assert_array_equal(kept, [7, 8, 9, 10, 1, 2, 3, 4, 0])
+    np.testing.assert_array_equal(kept, cap_density(None, rows, keys, 4)[0])
 
 
 def test_normalization_and_upright_augmentation() -> None:

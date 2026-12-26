@@ -1,5 +1,6 @@
 """Cache fixed-size training and validation samples in one portable archive."""
 
+import argparse
 import hashlib
 import io
 import json
@@ -47,6 +48,24 @@ def sample(
     return keys, values
 
 
+def cap_density(
+    existing: tuple[Array, Array] | None, values: Array, keys: Array, limit: int
+) -> tuple[Array, Array]:
+    """Keep the lowest random priorities per square metre across all chunks."""
+    if limit <= 0:
+        raise ValueError("Invalid density")
+    if existing is not None:
+        keys = np.concatenate([existing[0], keys])
+        values = np.concatenate([existing[1], values])
+    cells = (values["x"] // 100) + 50 * (values["y"] // 100)
+    order = np.lexsort((keys, cells))
+    ids = cells[order]
+    keep = np.ones(len(ids), dtype=bool)
+    keep[limit:] = ids[limit:] != ids[:-limit]
+    idx = order[keep]
+    return keys[idx], values[idx]
+
+
 def write_entry(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
     archive.writestr(
         zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=2
@@ -81,16 +100,28 @@ def pack_sheet(
         groups, offsets = np.unique(tiles[order], return_index=True)
         for group, idx in zip(groups, np.split(order, offsets[1:]), strict=True):
             tile = int(group)
-            samples[tile] = sample(samples.get(tile), rows[idx], keys[idx], k)
+            if parts[tile] == 0 and "train_cap" in config:
+                samples[tile] = cap_density(
+                    samples.get(tile), rows[idx], keys[idx], config["train_cap"]
+                )
+            else:
+                samples[tile] = sample(samples.get(tile), rows[idx], keys[idx], k)
     result = []
     for tile in map(int, np.flatnonzero(parts < 2)):
         if not counts[tile]:
             continue
         keys, points = samples[int(tile)]
-        if len(points) < k:
-            points = points[rng.choice(len(points), k, replace=True)]
         x, y = map(int, origins[tile])
         part = PARTS[parts[tile]]
+        capped = {}
+        if part == "train" and "train_cap" in config:
+            capped["after_cap"] = len(points)
+            draw = np.random.default_rng([config["seed"], x, y])
+            points = points[draw.choice(len(points), k, replace=len(points) < k)]
+            if counts[tile] < k:
+                rng.choice(int(counts[tile]), k, replace=True)
+        elif len(points) < k:
+            points = points[rng.choice(len(points), k, replace=True)]
         name = f"{part}/{x}_{y}.npy"
         buffer = io.BytesIO()
         np.save(buffer, points, allow_pickle=False)
@@ -103,13 +134,19 @@ def pack_sheet(
                 survey=sheet.survey_date,
                 district=sheet.district,
                 source_count=int(counts[tile]),
+                **capped,
             )
         )
     return result, moments
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--thin", action="store_true")
+    args = parser.parse_args()
     config = yaml.safe_load(CONFIG.read_text())
+    if args.thin:
+        config.update(train_cap=4, archive="data/blocks-thin.zip")
     rng = np.random.default_rng(config["seed"])
     archive = Path(config["archive"])
     temp = archive.with_suffix(".partial")
@@ -139,6 +176,12 @@ def main() -> None:
             blocks=records,
         )
         write_entry(file, "manifest.json", json.dumps(info, sort_keys=True).encode())
+    if args.thin:
+        with zipfile.ZipFile("data/blocks.zip") as original, zipfile.ZipFile(temp) as thinned:
+            for record in records:
+                name = record["name"]
+                if record["part"] == "validation" and original.read(name) != thinned.read(name):
+                    raise ValueError(f"Validation changed at {name}")
     temp.replace(archive)
     with archive.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
@@ -154,7 +197,15 @@ def main() -> None:
         intensity=stats_by_date,
         blocks={part: sum(r["part"] == part for r in records) for part in PARTS},
     )
-    Path("results/blocks.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
+    if args.thin:
+        audit.update(
+            train_cap_per_m2=config["train_cap"],
+            training_points_after_cap=sum(r.get("after_cap", 0) for r in records),
+            identical_validation_blocks=audit["blocks"]["validation"],
+        )
+    Path(f"results/{archive.stem}.json").write_text(
+        json.dumps(audit, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
