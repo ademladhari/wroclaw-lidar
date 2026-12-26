@@ -74,8 +74,9 @@ runs on a normal CPU; only model training needs a GPU.
 | Training and area inference | Local NVIDIA GPU or Kaggle / Colab GPU | CPU training is too slow |
 | Test label corrections | You in CloudCompare | Human judgment |
 
-Run one phase per session. Every step ends with a commit and a ticked box, so a new
-session (or a usage limit) picks up where the last one stopped. Start each session with:
+Continue across phase boundaries without stopping, per Adem’s update on 2026-12-26.
+Keep the step checks and user tasks above. Every completed step ends with a commit and
+a ticked box so a new session can pick up where the last one stopped. Start each session with:
 “Read PLAN.md and docs/progress.md, then continue with the next unticked step.”
 
 ## You: before step 1

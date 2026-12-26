@@ -6,7 +6,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 
 ## Phase 1 – Data
 - [x] 1. Repo, environment and CI
-- [ ] 2. Choose the study area and download the tiles
+- [x] 2. Choose the study area and download the tiles
 - [ ] 3. Inspect the data
 - [ ] 4. Clean, add height above ground, tile and split
 
@@ -51,8 +51,10 @@ Configuration in `pixi.toml`, `pixi.lock`, and `pyproject.toml`.
 
 Later Pixi tasks reserve their command names. Implementations arrive in step order.
 
-## Step 2 · in progress
+## Step 2 checks · 2026-12-26
 
-- `pixi run --locked download` queried the GUGiK WFS index and checked the 25 selected URLs on 2026-12-26. All selected sheets have survey date 2025-08-12. The HTTP content lengths total 5,261,651,234 bytes. This is the expected size pending full verification.
+- `pixi run --locked download` queried GUGiK WFS, downloaded 25 sheets dated 2025-08-12, and verified 5,261,651,234 bytes containing 683,141,138 points. See [the checksum list](../config/sheets.csv). Windows x64, i7-13700, config/area.yaml. No random sampling. Transfer launched from 1624d86 with working-tree downloader, updated for resume in 2a4790f.
 - `pixi run --locked check` passed locally with nine tests, including paginated date selection, wrong height systems, partial transfers, caching and checksum mismatch.
-- Wait for the active transfer to finish before starting another run. A second run must use the local files, report zero downloads and produce an identical manifest. Record the totals here before ticking step 2.
+- [CI on 2a4790f](https://github.com/ademladhari/wroclaw-lidar/actions/runs/51959332267) passed on Windows and Ubuntu.
+- `pixi run --locked download` on 2a4790f verified all 25 sheets offline, downloaded zero and returned the same totals.
+- `Get-FileHash data/manifest.csv,config/sheets.csv` gave SHA-256 `c240f71056b70c9fa9565e74f751cd1fa0fee4a0153060b1d38bd99af4403219` before and after the second run.
