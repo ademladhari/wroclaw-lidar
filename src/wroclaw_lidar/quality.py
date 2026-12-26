@@ -12,7 +12,7 @@ import numpy as np
 import yaml
 from PIL import Image, PngImagePlugin
 
-from .annotation import CONFIG, INPUT, OUTPUT, compare, log_access
+from .annotation import CONFIG, INPUT, OUTPUT, compare, log_access, verify_originals
 from .classes import NAMES, mapping
 from .prepare import Array
 
@@ -93,6 +93,8 @@ def main() -> None:
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
         raise SystemExit("Human labels missing: " + ", ".join(missing))
+    log_access("step 7 verify original hashes", "annotation exports")
+    verify_originals(config, INPUT)
     DEST.mkdir(parents=True, exist_ok=True)
     total = np.zeros((len(NAMES), len(NAMES)), dtype=np.int64)
     repeated = np.zeros_like(total)

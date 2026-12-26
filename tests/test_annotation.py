@@ -1,13 +1,28 @@
+import hashlib
+import json
 from pathlib import Path
 
 import laspy
 import numpy as np
 import pytest
 
-from wroclaw_lidar.annotation import compare
+from wroclaw_lidar.annotation import compare, verify_originals
 from wroclaw_lidar.classes import LAS, mapping
 
 SAMPLE = Path(__file__).parent / "fixtures" / "sample.laz"
+
+
+def test_original_export_hash(tmp_path: Path) -> None:
+    raw = SAMPLE.read_bytes()
+    path = tmp_path / "example.laz"
+    path.write_bytes(raw)
+    row = dict(tile="example", xy=[100, 150], sha256=hashlib.sha256(raw).hexdigest())
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(tiles=[row])))
+    cfg = dict(tiles={"example": [100, 150]})
+    verify_originals(cfg, tmp_path)
+    path.write_bytes(raw[:-1])
+    with pytest.raises(ValueError, match="original changed"):
+        verify_originals(cfg, tmp_path)
 
 
 def test_reordered_cloud_and_edits() -> None:

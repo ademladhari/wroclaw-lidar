@@ -102,9 +102,23 @@ def compare(before: Any, after: Any) -> tuple[np.ndarray[Any, Any], np.ndarray[A
     return np.asarray(before.classification), labels
 
 
+def verify_originals(config: dict[str, Any], folder: Path) -> None:
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    tiles = {item["tile"]: item for item in manifest["tiles"]}
+    if {key: value["xy"] for key, value in tiles.items()} != config["tiles"]:
+        raise ValueError("Annotation tile origins differ from the export")
+    for stem, row in tiles.items():
+        with (folder / f"{stem}.laz").open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
+                raise ValueError(f"Annotation original changed: {stem}")
+
+
 def check(config: dict[str, Any], repeat: bool) -> None:
     folder = OUTPUT / "repeat" if repeat else OUTPUT
     names = config["repeat"] if repeat else config["tiles"]
+    if any((folder / f"{stem}.laz").exists() for stem in names):
+        log_access("step 6 verify original hashes", "annotation exports")
+        verify_originals(config, INPUT)
     missing = []
     for stem in names:
         path = folder / f"{stem}.laz"
