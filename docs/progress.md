@@ -1,0 +1,52 @@
+# Wrocław LiDAR progress
+
+Read [the plan](../PLAN.md) and continue with the first open step. Run tasks from
+the repository root. On this Windows machine, use `.\.tools\pixi.exe` in place
+of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
+
+## Phase 1 – Data
+- [x] 1. Repo, environment and CI
+- [ ] 2. Choose the study area and download the tiles
+- [ ] 3. Inspect the data
+- [ ] 4. Clean, add height above ground, tile and split
+
+## Phase 2 – Labels and baseline
+- [ ] 5. Class mapping and training labels
+- [ ] 6. Your corrected test tiles
+- [ ] 7. Label-quality report
+- [ ] 8. Rule-based baseline
+
+## Phase 3 – Model
+- [ ] 9. Dataset loader
+- [ ] 10. Train RandLA-Net
+- [ ] 11. Train PointNet++ and run the comparisons
+- [ ] 12. Evaluate, analyse errors, classify the whole area
+
+## Phase 4 – Buildings
+- [ ] 13. Building footprints from points
+- [ ] 14. OpenStreetMap reference buildings
+- [ ] 15. Compare with OpenStreetMap
+
+## Phase 5 – Web map and documentation
+- [ ] 16. Map data for the web
+- [ ] 17. Web map
+- [ ] 18. CI, reproducibility and release
+- [ ] 19. README, decisions and interview notes
+
+## Step 1 checks · 2026-12-26
+
+Windows x64, Intel Core i7-13700, NVIDIA GeForce RTX 5060 (8,151 MiB).
+CPU checks use a synthetic fixture, no random sampling or training.
+Configuration in `pixi.toml`, `pixi.lock`, and `pyproject.toml`.
+
+| Command | Observed result |
+| --- | --- |
+| `pixi install` | Pixi 0.87.0 installed the Windows environment with Python 3.12.16 and locked Windows and Linux. |
+| `pixi run --locked pdal --version` | PDAL 2.10.2 |
+| `pixi run --locked gdalinfo --version` | GDAL 3.13.4 |
+| `make test` | Passed the original two offline tests locally. |
+| `pixi run --locked check` | Ruff, strict mypy and three tests passed locally after adding a source import check. |
+| `pixi run --locked lint`, `typecheck`, `test` | [CI on 04ac6e7](https://github.com/ademladhari/wroclaw-lidar/actions/runs/51958258380) passed the first two tests on Ubuntu and Windows along with lint and typing. |
+| `git check-ignore data/raw/test.laz data/manifest.csv .tools/pixi.exe .pixi/envs/default/python.exe` | All four paths excluded. |
+
+Later Pixi tasks reserve their command names. Implementations arrive in step order.

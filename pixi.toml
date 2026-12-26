@@ -23,7 +23,7 @@ mypy = "*"
 pytest = "*"
 
 [activation.env]
-PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
+PYTHONPATH = "src"
 
 [tasks]
 lint = "ruff check src tests && ruff format --check src tests"

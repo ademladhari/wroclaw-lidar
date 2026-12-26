@@ -12,7 +12,13 @@ import rasterio
 from osgeo import osr
 from shapely.geometry import Point
 
+import wroclaw_lidar
+
 SAMPLE = Path(__file__).parent / "fixtures" / "sample.laz"
+
+
+def test_local_source_on_path() -> None:
+    assert Path(wroclaw_lidar.__file__).resolve().parent == SAMPLE.parents[2] / "src/wroclaw_lidar"
 
 
 def test_read_compressed_points() -> None:
