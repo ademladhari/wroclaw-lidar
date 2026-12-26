@@ -199,8 +199,8 @@ def report(rows: list[dict[str, Any]], images: dict[str, str]) -> None:
     ]
     for name, stem in images.items():
         lines.append(
-            f"| {name} | ![{name} surface](../{OUT}/{stem}-surface.png) | "
-            f"![{name} classes](../{OUT}/{stem}-classes.png) |"
+            f"| {name} | ![{name} surface](../{OUT.as_posix()}/{stem}-surface.png) | "
+            f"![{name} classes](../{OUT.as_posix()}/{stem}-classes.png) |"
         )
     Path("docs/data-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

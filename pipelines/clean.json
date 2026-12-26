@@ -1,0 +1,6 @@
+[
+  {"type":"filters.expression","expression":"Classification != 7 && Classification != 12 && Overlap == 0"},
+  {"type":"filters.ferry","dimensions":"Z=>HeightAboveGround"},
+  {"type":"filters.assign","value":"HeightAboveGround = Z - GroundZ"},
+  {"type":"filters.expression","expression":"HeightAboveGround >= -5 && HeightAboveGround <= 150"}
+]

@@ -79,11 +79,29 @@ Orange marks class 6, which includes buildings and some bridges. Beige is ground
 
 | Study area | Shaded surface | Official classes |
 |---|---|---|
-| Stare Miasto | ![Stare Miasto surface](../results\inspection/stare-miasto-surface.png) | ![Stare Miasto classes](../results\inspection/stare-miasto-classes.png) |
-| Nadodrze | ![Nadodrze surface](../results\inspection/nadodrze-surface.png) | ![Nadodrze classes](../results\inspection/nadodrze-classes.png) |
-| Kozanów | ![Kozanów surface](../results\inspection/kozanow-surface.png) | ![Kozanów classes](../results\inspection/kozanow-classes.png) |
-| Biskupin | ![Biskupin surface](../results\inspection/biskupin-surface.png) | ![Biskupin classes](../results\inspection/biskupin-classes.png) |
-| Park Szczytnicki | ![Park Szczytnicki surface](../results\inspection/park-szczytnicki-surface.png) | ![Park Szczytnicki classes](../results\inspection/park-szczytnicki-classes.png) |
-| Fabryczna | ![Fabryczna surface](../results\inspection/fabryczna-surface.png) | ![Fabryczna classes](../results\inspection/fabryczna-classes.png) |
-| Odra | ![Odra surface](../results\inspection/odra-surface.png) | ![Odra classes](../results\inspection/odra-classes.png) |
-| Sępolno | ![Sępolno surface](../results\inspection/sepolno-surface.png) | ![Sępolno classes](../results\inspection/sepolno-classes.png) |
+| Stare Miasto | ![Stare Miasto surface](../results/inspection/stare-miasto-surface.png) | ![Stare Miasto classes](../results/inspection/stare-miasto-classes.png) |
+| Nadodrze | ![Nadodrze surface](../results/inspection/nadodrze-surface.png) | ![Nadodrze classes](../results/inspection/nadodrze-classes.png) |
+| Kozanów | ![Kozanów surface](../results/inspection/kozanow-surface.png) | ![Kozanów classes](../results/inspection/kozanow-classes.png) |
+| Biskupin | ![Biskupin surface](../results/inspection/biskupin-surface.png) | ![Biskupin classes](../results/inspection/biskupin-classes.png) |
+| Park Szczytnicki | ![Park Szczytnicki surface](../results/inspection/park-szczytnicki-surface.png) | ![Park Szczytnicki classes](../results/inspection/park-szczytnicki-classes.png) |
+| Fabryczna | ![Fabryczna surface](../results/inspection/fabryczna-surface.png) | ![Fabryczna classes](../results/inspection/fabryczna-classes.png) |
+| Odra | ![Odra surface](../results/inspection/odra-surface.png) | ![Odra classes](../results/inspection/odra-classes.png) |
+| Sępolno | ![Sępolno surface](../results/inspection/sepolno-surface.png) | ![Sępolno classes](../results/inspection/sepolno-classes.png) |
+
+## Spatial split
+
+Each return belongs to at most one core. Counts exclude the three-metre guard on either side of split boundaries. Buffered context comes from the same split.
+
+| Split | 50 m tiles | 1 | 2 | 3 | 4 | 5 | 6 | 9 | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| train | 2425 | 9,993,073 | 142,118,227 | 13,939,258 | 18,033,738 | 145,996,947 | 74,688,631 | 2,622,450 | 407,392,324 |
+| validation | 545 | 1,728,528 | 31,550,406 | 3,203,537 | 4,223,112 | 40,572,891 | 12,628,044 | 635,529 | 94,542,047 |
+| test | 550 | 2,456,516 | 26,707,466 | 1,939,700 | 2,338,952 | 29,851,522 | 18,731,745 | 1,860,756 | 83,886,657 |
+| unseen | 480 | 928,227 | 28,013,575 | 3,799,407 | 4,616,309 | 40,942,760 | 9,787,045 | 381,757 | 88,469,080 |
+
+Excluded points by reason
+
+- noise — 459,035
+- overlap — 0
+- outlier — 8,606
+- guard — 8,383,389

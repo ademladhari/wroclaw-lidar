@@ -26,7 +26,7 @@ def test_survey_coverage() -> None:
     for name in NAMES:
         for kind in ("classes", "surface"):
             path = OUT / f"{name}-{kind}.png"
-            assert path.name in report
+            assert f"(../{path.as_posix()})" in report
             with Image.open(path) as image:
                 assert image.info["CRS"] == "EPSG:2177 / PL-EVRF2007-NH"
                 assert image.width >= 800 and image.height >= 500
