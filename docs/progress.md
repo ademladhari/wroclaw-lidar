@@ -89,3 +89,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 ### Test access register
 
 - 2026-12-26 · Step 6 only. Reviewed original classification plots and RGB over the seven normal test areas and eight additional candidate cores to select annotation examples. Exported the eight configured test cores and checked their counts and previews. No model selection or scoring. Sępolno remained excluded. Per-file export and validation events are logged locally in `data/test-access.jsonl`.
+
+## Step 7 · implementation ready for corrections
+
+- `pixi run --locked check` passed 27 tests including known confusion counts, undefined kappa and a kappa of 0.5 on artificial inputs.
+- `pixi run --locked quality` correctly reported the ten missing files and produced no quality scores. Run after checking both human passes. Review the generated comparison images and explain actual patterns before marking this step done.
