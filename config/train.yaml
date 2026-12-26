@@ -1,0 +1,11 @@
+seed: 20261226
+archive: data/blocks.zip
+batch_size: 4
+epochs: 60
+patience: 8
+learning_rate: 0.001
+weight_decay: 0.01
+mixed_precision: true
+model: randlanet
+drop: none
+gradient_clip: 1.0

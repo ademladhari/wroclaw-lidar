@@ -11,5 +11,10 @@ strict = true
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["osgeo.*", "pdal.*", "laspy.*", "osmium.*", "rasterio.*", "geopandas.*", "shapely.*", "yaml", "scipy.*", "torch.*", "torch_geometric.*"]
+module = ["osgeo.*", "pdal.*", "laspy.*", "osmium.*", "rasterio.*", "geopandas.*", "shapely.*", "yaml", "scipy.*", "torch.*", "torch_geometric.*", "mlflow.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["wroclaw_lidar.models.*"]
+# The default geospatial environment omits the optional torch.nn base class.
+disallow_subclassing_any = false

@@ -39,7 +39,6 @@ quality = "python -m wroclaw_lidar.quality"
 pack = "python -m wroclaw_lidar.pack"
 data = { depends-on = ["prepare", "labels"] }
 baseline = "python -m wroclaw_lidar.baseline"
-train = "python -m wroclaw_lidar.train"
 evaluate = "python -m wroclaw_lidar.evaluate"
 infer = "python -m wroclaw_lidar.infer"
 buildings = "python -m wroclaw_lidar.buildings"
@@ -59,3 +58,4 @@ model = { features = ["model"], solve-group = "standard" }
 
 [feature.model.tasks]
 sanity = "python -m wroclaw_lidar.sanity"
+train = "python -m wroclaw_lidar.train"
