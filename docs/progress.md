@@ -113,6 +113,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
 - [GPU notebook](../notebooks/train.ipynb) pins the training code and checks the archive hash. Its three code cells passed Python parsing. [Training instructions](training.md) cover private upload, outputs and the repeat run. The GPU and MLflow paths still require a live GPU session. Do not select or publish a winning model before the comparison runs exist.
 
+- `pixi run --locked pack --thin` on 58ea23b capped the training pool at four returns per m². [Audit](../results/blocks-thin.json) confirms 23,803,847 retained before sampling and 545 byte-identical validation blocks. `pixi run --locked -e model train --smoke --thin` reloaded the checkpoint. `pixi run --locked check` passed 39 tests, including across-chunk density limits and excluding the repeat from model selection.
+
 ## Steps 12, 13 and 15 · dependent on trained predictions
 
 - The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.

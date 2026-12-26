@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-26T23:45:32.134438+01:00",
+  "commit": "58ea23b0eac297d231b9b0191a0d4fb0383e1270",
+  "seed": 20261226,
+  "config": "config/dataset.yaml",
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "sha256": "478bf340319ff4db0bbd762a6ec90478e50ad8ff27d0bf7b9bd011670d34f4b8",
+  "bytes": 86432708,
+  "seconds": 264.3525547001045,
+  "intensity": {
+    "2025-08-12": {
+      "mean": 37968.205829658684,
+      "std": 7122.888361873261
+    }
+  },
+  "blocks": {
+    "train": 2425,
+    "validation": 545,
+    "test": 0,
+    "unseen": 0
+  },
+  "train_cap_per_m2": 4,
+  "training_points_after_cap": 23803847,
+  "identical_validation_blocks": 545
+}

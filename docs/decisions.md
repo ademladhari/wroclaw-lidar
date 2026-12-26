@@ -57,6 +57,8 @@
 
 - The PyG examples use compiled neighbourhood extensions missing from the available environment. Adapt the architectures to fixed-size PyG batches with PyTorch distance operations. Use narrower layers for the planned small GPU. [Training notes](training.md) link the original examples and describe the changes. The model tests cover gradients and isolation across clouds.
 - Keep CPU smoke outputs under data/. A one-batch check must never enter the model comparison. Select by validation mean IoU only, log full runs with MLflow in SQLite, and keep the optimizer budget and training archive fixed across the main comparison.
+- Local free space recovered. Try a CUDA environment isolated in `.venv` and use batches of 16 for all full runs. Keep Pixi CPU environments unchanged. Save the SHA-256 of the checkpoint only after reload and require a completed run flag before comparison.
+- Cap the training pool at four returns per square metre with seeded random priorities and sample 2,048 returns per tile independently afterward. This simulates reduced input density during training. It does not simulate a different sensor, and it keeps the original training intensity statistics and ground grid fixed. Check every validation sample against the original archive. Compare the five primary variants on validation mIoU and exclude the second full RandLA-Net run from selection. Break exact ties in configuration order.
 
 ## Independent building and reference work · 2026-12-26
 

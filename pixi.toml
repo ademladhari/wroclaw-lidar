@@ -37,6 +37,7 @@ labels = "python -m wroclaw_lidar.classes"
 annotation = "python -m wroclaw_lidar.annotation"
 quality = "python -m wroclaw_lidar.quality"
 pack = "python -m wroclaw_lidar.pack"
+experiments = "python -m wroclaw_lidar.experiments"
 data = { cmd = "python -m wroclaw_lidar.classes", depends-on = ["prepare"] }
 baseline = "python -m wroclaw_lidar.baseline"
 evaluate = "python -m wroclaw_lidar.evaluate"

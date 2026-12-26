@@ -29,8 +29,13 @@ the whole project folder or any credentials.
    revision and seed before claiming reproducibility.
 5. For the comparison set the model to `pointnet2`. For the two feature ablations
    use `randlanet` and select `height` or `intensity` under `DROP`. Each setting
-   requires its own run. The separate low-density experiment requires repacking raw
-   training and validation points before sampling and is still outstanding.
+   requires its own run. For the low-density experiment run `pixi run pack --thin`
+   and use `data/blocks-thin.zip` with `--thin`. The cap applies before block
+   sampling and leaves all validation examples untouched.
+
+After all six full runs, use `pixi run experiments` followed by their six run directory
+paths. It verifies the checkpoints and budgets before writing `results/models.md`
+and `results/models.json`. The earlier standard RandLA-Net run is the primary one.
 
 ## Implementation and checks
 
