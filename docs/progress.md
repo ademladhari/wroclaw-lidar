@@ -24,7 +24,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 
 ## Phase 4 – Buildings
 - [ ] 13. Building footprints from points
-- [ ] 14. OpenStreetMap reference buildings
+- [x] 14. OpenStreetMap reference buildings
 - [ ] 15. Compare with OpenStreetMap
 
 ## Phase 5 – Web map and documentation
@@ -112,3 +112,14 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - 2026-12-26 · `pixi run --locked -e model python -m pytest -q tests/test_models.py` passed two model tests covering finite outputs, gradients and isolation between batch members.
 - `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
 - [GPU notebook](../notebooks/train.ipynb) pins the training code and checks the archive hash. Its three code cells passed Python parsing. [Training instructions](training.md) cover private upload, outputs and the repeat run. The GPU and MLflow paths still require a live GPU session. Do not select or publish a winning model before the comparison runs exist.
+
+## Steps 12, 13 and 15 · dependent on trained predictions
+
+- The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.
+- `pixi run --locked check` passed 37 tests with the optional torch suite skipped in the geospatial environment. Synthetic tests cover roof heights, mask area, tiny components, one-to-one pairing, the 0.5 threshold, wall sharing and empty layers. The comparison module still needs the real evaluation, mismatch review, report and figures.
+
+## Step 14 checks · independent reference layer
+
+- 2026-12-26 · `pixi run --locked osm` read the dated [Geofabrik input](../config/osm.yaml) in memory and wrote the [OSM GeoPackage](../results/buildings_osm.gpkg). [Statistics](../results/osm.json) include source date, survey dates and counts for eight areas. No model predictions or test scores were used.
+- GeoPandas read-back confirmed EPSG:2177, 8,157 valid district fragments, 8,127 distinct OSM features and all 25 sheet IDs. One invalid regional geometry was skipped, with unknown impact on this area. The GeoPackage metadata and [licence](../results/OSM-LICENCE.md) credit OpenStreetMap contributors.
+- `pixi run --locked python -m pytest -q tests/test_osm.py` passed clipping tests on a tiny closed way and a two-way multipolygon relation.

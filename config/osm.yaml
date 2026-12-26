@@ -1,0 +1,6 @@
+source: https://download.geofabrik.de/europe/poland/dolnoslaskie/dolnoslaskie-261225.osm.pbf
+bytes: 183697600
+sha256: 15fec3148df4d0c6bdba7b88a6f7af8d0a44e191ea2664bbc02528965f2be876
+target_crs: EPSG:2177
+attribution: © OpenStreetMap contributors
+licence: ODbL 1.0

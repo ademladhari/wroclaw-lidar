@@ -1,5 +1,6 @@
 *.pdf binary
 *.laz binary
+*.gpkg binary
 *.png binary
 *.csv text eol=lf
 *.json text eol=lf

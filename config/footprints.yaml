@@ -1,0 +1,8 @@
+crs: EPSG:2177
+vertical: PL-EVRF2007-NH
+cell_m: 0.5
+height_min_m: 2.5
+area_min_m2: 10
+closing_iterations: 1
+opening_iterations: 1
+simplify_m: 0.35

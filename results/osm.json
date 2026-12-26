@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-26T19:16:07.908545+01:00",
+  "config": "config/osm.yaml",
+  "seed": null,
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "crs": "EPSG:2177",
+  "commit": "e13556de1f2f6fe3b267d111cd7d2313f7d85d1b",
+  "sha256": "15fec3148df4d0c6bdba7b88a6f7af8d0a44e191ea2664bbc02528965f2be876",
+  "osm_date": "2026-12-25T21:21:35Z",
+  "source": {
+    "attribution": "© OpenStreetMap contributors",
+    "licence": "ODbL 1.0",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "source": "https://download.geofabrik.de/europe/poland/dolnoslaskie/dolnoslaskie-261225.osm.pbf"
+  },
+  "invalid_regional_geometries": 1,
+  "unique_features": 8127,
+  "by_district": {
+    "Biskupin": 1414,
+    "Fabryczna": 911,
+    "Kozanów": 696,
+    "Nadodrze": 1317,
+    "Odra": 631,
+    "Park Szczytnicki": 759,
+    "Stare Miasto": 1143,
+    "Sępolno": 1286
+  },
+  "sheets": [
+    {
+      "id": "6.148.12.03.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.03.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.08.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.03.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.23.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.18.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.23.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.11.1",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.11.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.11.15.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.06.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.11.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.06.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.05.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.05.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.01.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.06.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.01.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.06.1",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.04.1",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.12.24.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.12.04.3",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.01.2",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.148.13.01.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    },
+    {
+      "id": "6.149.13.21.4",
+      "lidar_date": "2025-08-12",
+      "osm_date": "2026-12-25T21:21:35Z"
+    }
+  ]
+}

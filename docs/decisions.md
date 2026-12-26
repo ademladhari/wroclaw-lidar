@@ -57,3 +57,9 @@
 
 - The PyG examples use compiled neighbourhood extensions missing from the available environment. Adapt the architectures to fixed-size PyG batches with PyTorch distance operations. Use narrower layers for the planned small GPU. [Training notes](training.md) link the original examples and describe the changes. The model tests cover gradients and isolation across clouds.
 - Keep CPU smoke outputs under data/. A one-batch check must never enter the model comparison. Select by validation mean IoU only, log full runs with MLflow in SQLite, and keep the optimizer budget and training archive fixed across the main comparison.
+
+## Independent building and reference work · 2026-12-26
+
+- Reject the official class field as a substitute for model predictions. Use the prescribed 0.5 m grid, a 3 × 3 square for one closing and one opening, four-connected components, a topology-preserving 0.35 m simplification and the 10 m² cutoff. Calculate roof statistics from source points remaining inside retained raster components.
+- The dated 183,697,600-byte PBF was read in memory to conserve storage. Reassemble areas with pyosmium, clip exactly to sheets in EPSG:2177, then merge pieces of the same OSM object within each district. The 8,157 records contain 8,103 way fragments and 54 relation fragments. One invalid feature could not be retained during regional processing. The study-area impact is unknown because the feature ID was not recorded. No LiDAR polygons have been substituted for missing OSM geometry.
+- Match by descending IoU with deterministic ties and one use per feature. Union adjoining footprints for the second score. Geometry alone cannot establish that a building changed since the flight. Store overlap and candidate causes separately from any future manually verified temporal explanation.
