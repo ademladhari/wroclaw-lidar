@@ -7,7 +7,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 ## Phase 1 – Data
 - [x] 1. Repo, environment and CI
 - [x] 2. Choose the study area and download the tiles
-- [ ] 3. Inspect the data
+- [x] 3. Inspect the data
 - [ ] 4. Clean, add height above ground, tile and split
 
 ## Phase 2 – Labels and baseline
@@ -58,3 +58,9 @@ Later Pixi tasks reserve their command names. Implementations arrive in step ord
 - [CI on 2a4790f](https://github.com/ademladhari/wroclaw-lidar/actions/runs/51959332267) passed on Windows and Ubuntu.
 - `pixi run --locked download` on 2a4790f verified all 25 sheets offline, downloaded zero and returned the same totals.
 - `Get-FileHash data/manifest.csv,config/sheets.csv` gave SHA-256 `c240f71056b70c9fa9565e74f751cd1fa0fee4a0153060b1d38bd99af4403219` before and after the second run.
+
+## Step 3 checks · 2026-12-26
+
+- `pixi run --locked inspect` on d9cc861 scanned 683,141,138 points. The [report](data-report.md) includes all 25 sheets, all eight areas and 16 PNGs. See [measurements](../results/inspection/survey.json) and [decisions](decisions.md). CPU only, i7-13700, no random sampling.
+- `pixi run --locked check` passed lint, strict typing and 11 tests. The inspection test checks every histogram total against the locked counts, coordinates, areas and every PNG.
+- Manual walkthrough still belongs to Adem. Open `data/raw/6.148.12.03.4.laz` in CloudCompare, accept a local display shift if prompted and select the Classification scalar field. Examine roofs, street level and trees for ten minutes. Do not overwrite the source. This is separate from the report checks.

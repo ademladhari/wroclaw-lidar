@@ -126,6 +126,10 @@ def report(rows: list[dict[str, Any]], images: dict[str, str]) -> None:
         "",
         f"GUGiK · {len(rows)} sheets · {len(images)} study areas · {total:,} returns",
         "",
+        f"Density ranges from {min(r['density'] for r in rows):.2f} to "
+        f"{max(r['density'] for r in rows):.2f} returns/m². "
+        f"{total - sum(r['rgb_nonzero'] for r in rows):,} returns have all RGB channels zero.",
+        "",
         "The survey date and vertical reference come from the [GUGiK index]"
         "(../config/sheets.csv). The LAZ creation date is a separate header field. "
         "Density counts all returns over the native sheet area, including noise and overlap. "
@@ -182,6 +186,11 @@ def report(rows: list[dict[str, Any]], images: dict[str, str]) -> None:
         "highest return after excluding noise and overlap. White indicates empty cells. "
         "The surface uses smoothed elevations with northwest illumination. "
         "The class image shows the original code of the highest return.",
+        "",
+        "Orange marks class 6, which includes buildings and some bridges. Beige is ground "
+        "and greens indicate low, medium and high vegetation. Grey is unclassified. "
+        "Blue follows the Odra and corresponds to LAS class 9, water. "
+        "See the [survey decisions](decisions.md) for the class 8 discrepancy.",
         "",
         " · ".join(f"{k} `{COLORS.get(k, '#6e6e6e')}`" for k in codes),
         "",
