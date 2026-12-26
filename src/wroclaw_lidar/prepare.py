@@ -8,7 +8,6 @@ from typing import Any
 
 import laspy
 import numpy as np
-import pdal
 import yaml
 from numpy.typing import NDArray
 from scipy.ndimage import distance_transform_edt, maximum_filter, minimum_filter
@@ -114,6 +113,8 @@ def clean(p: Any, ground: Array, valid: Array, pipeline: str) -> tuple[Array, Ar
     a["Overlap"] = p.overlap if "overlap" in p.point_format.dimension_names else 0
     noise = c == 7
     overlap = ((c == 12) | (a["Overlap"] != 0)) & ~noise
+    import pdal
+
     flow = pdal.Pipeline(pipeline, arrays=[a])
     n = flow.execute()
     out = flow.arrays[0]

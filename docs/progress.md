@@ -118,6 +118,7 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 ## Steps 12, 13 and 15 · dependent on trained predictions
 
 - The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.
+- The new GPU environment passed `uv pip check` and a CUDA tensor calculation on the RTX 5060. `pixi run --locked check` passed 40 tests including posterior averaging, padding and missing votes. The integration test round-trips the buffered training tile through LAZ and checks all original fields, the CRS and three extra dimensions. Full-area inference has not run.
 - `pixi run --locked check` passed 37 tests with the optional torch suite skipped in the geospatial environment. Synthetic tests cover roof heights, mask area, tiny components, one-to-one pairing, the 0.5 threshold, wall sharing and empty layers. The comparison module still needs the real evaluation, mismatch review, report and figures.
 
 ## Step 14 checks · independent reference layer

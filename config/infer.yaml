@@ -1,0 +1,7 @@
+seed: 20261226
+batch_size: 16
+points: 2048
+passes: 2
+halo_m: 3
+crs: EPSG:2177
+vertical: PL-EVRF2007-NH

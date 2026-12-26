@@ -62,6 +62,9 @@
 
 ## Independent building and reference work · 2026-12-26
 
+- The isolated GPU install initially overlapped two installers, leaving two MarkupSafe distributions. Reinstalled 3.0.4 inside the local environment and checked dependencies. Use sequential installation in the instructions. MLflow runs use local SQLite.
+- For inference, randomize twice over the same-split window with a 3 m halo within each sheet. Include every retained return once per pass in the window, padding only the final batch of points. Average posterior probabilities before selecting the class. Store only core outputs and never count padding or context as additional points in the score. Different passes expose a point to different spatial neighbours. The sheet boundary limits context.
+
 - Reject the official class field as a substitute for model predictions. Use the prescribed 0.5 m grid, a 3 × 3 square for one closing and one opening, four-connected components, a topology-preserving 0.35 m simplification and the 10 m² cutoff. Calculate roof statistics from source points remaining inside retained raster components.
 - The dated 183,697,600-byte PBF was read in memory to conserve storage. Reassemble areas with pyosmium, clip exactly to sheets in EPSG:2177, then merge pieces of the same OSM object within each district. The 8,157 records contain 8,103 way fragments and 54 relation fragments. One invalid feature could not be retained during regional processing. The study-area impact is unknown because the feature ID was not recorded. No LiDAR polygons have been substituted for missing OSM geometry.
 - Match by descending IoU with deterministic ties and one use per feature. Union adjoining footprints for the second score. Geometry alone cannot establish that a building changed since the flight. Store overlap and candidate causes separately from any future manually verified temporal explanation.
