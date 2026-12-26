@@ -17,7 +17,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 - [ ] 8. Rule-based baseline
 
 ## Phase 3 – Model
-- [ ] 9. Dataset loader
+- [x] 9. Dataset loader
 - [ ] 10. Train RandLA-Net
 - [ ] 11. Train PointNet++ and run the comparisons
 - [ ] 12. Evaluate, analyse errors, classify the whole area
@@ -100,3 +100,9 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked baseline --resume` scored 94,542,047 validation returns in 545 cores using [four configurations](../config/baseline.yaml). The [results](../results/baseline-validation.json) record 39.97% best mean IoU and 404.67 seconds per nominal km² including reading and testing all four settings. No test points were scored. The baseline code is b66859f and the aggregate was saved on 41d1994. CPU i7-13700, no random sampling.
 - Best class IoUs are 6.50% other, 83.52% ground, 69.63% vegetation, 39.48% building and 0.70% water. The confusion matrix contains 630,265 water points predicted as ground. Treat these numbers as validation scores against official labels, separate from the human reference.
 - After checking corrected labels, run `pixi run baseline --corrected` once. The command uses the selected thresholds and logs access. Keep the step open until the combined file exists.
+
+## Step 9 checks · independent loader work
+
+- 2026-12-26 · `pixi run --locked pack` at 41d1994 produced `data/blocks.zip`, 87,516,047 bytes. [Packing metadata](../results/blocks.json) includes the hash and intensity statistics. Checked ZIP integrity and every origin against the frozen split. Train 2,425, validation 545, both test sets zero.
+- `pixi run --locked check` passed 32 tests including sample selection, shape, orientation, feature bounds and denial of holdout loading. Seed 20261226 in [dataset.yaml](../config/dataset.yaml).
+- `pixi run --locked -e model sanity` at 134b9d4 loaded 1,438.12 training blocks/s on the local i7-13700 and overfit one block to 99.56% training accuracy. This is a pipeline sanity check only. [Loader measurements](../results/loader.json).
