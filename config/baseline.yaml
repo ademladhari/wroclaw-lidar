@@ -1,0 +1,10 @@
+# Candidate thresholds for validation only. Distances are metres.
+neighbours: 24
+threads: 4
+window: 18.0
+height_neighbours: 6
+candidates:
+  - {roof_height: 2.5, planarity: 0.35, scattering: 0.09, verticality: 0.60, flatness: 0.035}
+  - {roof_height: 2.0, planarity: 0.25, scattering: 0.08, verticality: 0.45, flatness: 0.020}
+  - {roof_height: 2.5, planarity: 0.18, scattering: 0.12, verticality: 0.70, flatness: 0.050}
+  - {roof_height: 3.0, planarity: 0.30, scattering: 0.10, verticality: 0.60, flatness: 0.025}
