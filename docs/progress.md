@@ -131,3 +131,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - `pixi run --locked preview` created `web/atlas.html` with the eight GUGiK study areas, shaded surfaces and OSM footprints. It opens offline. No predicted buildings or IoU scores are displayed.
 - `node tests/preview.cjs` passed in headless Chromium at 1344 × 850 and 390 × 844. Checked feature selection, OSM links, district selection, zoom, reset and layer switches. Inspected the rendered layouts. This local reference check does not establish public load time or deployment.
+
+## Step 18 · CPU pipeline smoke
+
+- `pixi run --locked -e model python -m pytest -q tests/test_pipeline.py` passed on Windows. The tiny synthetic tile uses the sample LAZ format with a new EPSG:2177 grid. It exercises cleaning, SMRF, one CPU epoch, posterior voting, LAZ round trip, polygonization and roof matching against a synthetic rectangle. All outputs live in the temporary test directory. Seed 14. The fixed fixture originally overflowed because its offsets were in EPSG:2180. Set the survey CRS and offsets together.
+- `pixi run --locked check` passed 40 local tests with both optional torch suites skipped. Linux CI runs both torch suites in the separate model environment. Clean-checkout reproduction and release are still outstanding.
