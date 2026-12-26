@@ -18,7 +18,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 
 ## Phase 3 – Model
 - [x] 9. Dataset loader
-- [ ] 10. Train RandLA-Net
+- [x] 10. Train RandLA-Net
 - [ ] 11. Train PointNet++ and run the comparisons
 - [ ] 12. Evaluate, analyse errors, classify the whole area
 
@@ -107,7 +107,7 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked check` passed 32 tests including sample selection, shape, orientation, feature bounds and denial of holdout loading. Seed 20261226 in [dataset.yaml](../config/dataset.yaml).
 - `pixi run --locked -e model sanity` at 134b9d4 loaded 1,438.12 training blocks/s on the local i7-13700 and overfit one block to 99.56% training accuracy. This is a pipeline sanity check only. [Loader measurements](../results/loader.json).
 
-## Steps 10 and 11 · GPU comparison underway
+## Step 10 checks and step 11 comparison underway
 
 - 2026-12-26 · `pixi run --locked -e model python -m pytest -q tests/test_models.py` passed two model tests covering finite outputs, gradients and isolation between batch members.
 - `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
@@ -117,6 +117,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - 2026-12-27 · `.venv/Scripts/python.exe -m wroclaw_lidar.train --model randlanet` with PYTHONPATH=src, RTX 5060, seed 20261226, 879b920. [First full run](../results/runs/randlanet-none-20261226T225253169828Z/metrics.json) stopped at epoch 46 after 665.83 s. Best sampled validation mean IoU 84.37% at epoch 38. The local checkpoint passed a reload and a SHA-256 check. The repeat and remaining jobs were queued with `python -m wroclaw_lidar.suite results/runs/randlanet-none-20261226T225253169828Z`.
 - `python -m wroclaw_lidar.training_view results/runs/randlanet-none-20261226T225253169828Z` applied the saved weights on CPU to a buffered training core. [Image](../results/runs/randlanet-none-20261226T225253169828Z/training-view.png) shows 189,648 core points. Picked a tile with a mixture of buildings, vegetation and ground by training class counts. It provides no evidence of generalization.
+
+- 2026-12-27 · [Full repeat](../results/runs/randlanet-none-20261226T230424500672Z/metrics.json) on the same RTX 5060, seed and configuration ran 46 epochs in 695.81 s. A Python comparison of all 46 validation records (including loss and confusion) found exact equality. Both runs selected epoch 38. `Get-FileHash` on both local best.pt files returned `a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458`. Eight epochs without an improvement triggered early stopping. This establishes repeatability on this machine only.
 
 ## Steps 12, 13 and 15 · dependent on trained predictions
 
