@@ -94,3 +94,9 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - `pixi run --locked check` passed 27 tests including known confusion counts, undefined kappa and a kappa of 0.5 on artificial inputs.
 - `pixi run --locked quality` correctly reported the ten missing files and produced no quality scores. Run after checking both human passes. Review the generated comparison images and explain actual patterns before marking this step done.
+
+## Step 8 · validation finished, corrected test pending
+
+- `pixi run --locked baseline --resume` scored 94,542,047 validation returns in 545 cores using [four configurations](../config/baseline.yaml). The [results](../results/baseline-validation.json) record 39.97% best mean IoU and 404.67 seconds per nominal km² including reading and testing all four settings. No test points were scored. The baseline code is b66859f and the aggregate was saved on 41d1994. CPU i7-13700, no random sampling.
+- Best class IoUs are 6.50% other, 83.52% ground, 69.63% vegetation, 39.48% building and 0.70% water. The confusion matrix contains 630,265 water points predicted as ground. Treat these numbers as validation scores against official labels, separate from the human reference.
+- After checking corrected labels, run `pixi run baseline --corrected` once. The command uses the selected thresholds and logs access. Keep the step open until the combined file exists.
