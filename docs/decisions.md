@@ -52,3 +52,8 @@
 - Sample 2,048 returns uniformly per 50 m core with seeded priorities, preserving source proportions in expectation. This limits cache size and leaves scope for overlapping, denser samples at inference. A 4 points/m² ablation must thin the raw input before this sampling. Thinning an already sampled block would be misleading.
 - Normalize elevation relative to each block's median, XY around the core centre, and intensity per acquisition using every retained training return. Preserve vertical orientation. Scale height with the augmented geometry. Use PyG Data objects and lazy per-worker ZIP readers.
 - The existing system PyTorch failed loading caffe2_nvrtc.dll. The original Python installation remains untouched. A separate Pixi CPU model environment ran the loader test. The RTX 5060 is visible to Windows, but the project drive has too little space to add a CUDA stack. Use a private GPU notebook for full runs unless more space is available.
+
+## Steps 10 and 11 · implementation
+
+- The PyG examples use compiled neighbourhood extensions missing from the available environment. Adapt the architectures to fixed-size PyG batches with PyTorch distance operations. Use narrower layers for the planned small GPU. [Training notes](training.md) link the original examples and describe the changes. The model tests cover gradients and isolation across clouds.
+- Keep CPU smoke outputs under data/. A one-batch check must never enter the model comparison. Select by validation mean IoU only, log full runs with MLflow in SQLite, and keep the optimizer budget and training archive fixed across the main comparison.

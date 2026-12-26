@@ -106,3 +106,9 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - 2026-12-26 · `pixi run --locked pack` at 41d1994 produced `data/blocks.zip`, 87,516,047 bytes. [Packing metadata](../results/blocks.json) includes the hash and intensity statistics. Checked ZIP integrity and every origin against the frozen split. Train 2,425, validation 545, both test sets zero.
 - `pixi run --locked check` passed 32 tests including sample selection, shape, orientation, feature bounds and denial of holdout loading. Seed 20261226 in [dataset.yaml](../config/dataset.yaml).
 - `pixi run --locked -e model sanity` at 134b9d4 loaded 1,438.12 training blocks/s on the local i7-13700 and overfit one block to 99.56% training accuracy. This is a pipeline sanity check only. [Loader measurements](../results/loader.json).
+
+## Steps 10 and 11 · GPU runs pending
+
+- 2026-12-26 · `pixi run --locked -e model python -m pytest -q tests/test_models.py` passed two model tests covering finite outputs, gradients and isolation between batch members.
+- `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
+- [GPU notebook](../notebooks/train.ipynb) pins the training code and checks the archive hash. Its three code cells passed Python parsing. [Training instructions](training.md) cover private upload, outputs and the repeat run. The GPU and MLflow paths still require a live GPU session. Do not select or publish a winning model before the comparison runs exist.
