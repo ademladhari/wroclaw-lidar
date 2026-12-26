@@ -24,3 +24,10 @@ jobs:
       - name: Test model gradients and batch isolation
         if: runner.os == 'Linux'
         run: pixi run --locked -e model python -m pytest -q tests/test_models.py
+      - name: Test the offline atlas on desktop and phone layouts
+        if: runner.os == 'Linux'
+        run: |
+          pixi run --locked preview
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium --only-shell
+          node tests/preview.cjs

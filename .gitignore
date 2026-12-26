@@ -2,6 +2,7 @@
 /.pixi/
 /data/
 /tmp/
+/web/atlas.html
 /Build plan*.pdf
 .env
 .env.*

@@ -123,3 +123,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - 2026-12-26 · `pixi run --locked osm` read the dated [Geofabrik input](../config/osm.yaml) in memory and wrote the [OSM GeoPackage](../results/buildings_osm.gpkg). [Statistics](../results/osm.json) include source date, survey dates and counts for eight areas. No model predictions or test scores were used.
 - GeoPandas read-back confirmed EPSG:2177, 8,157 valid district fragments, 8,127 distinct OSM features and all 25 sheet IDs. One invalid regional geometry was skipped, with unknown impact on this area. The GeoPackage metadata and [licence](../results/OSM-LICENCE.md) credit OpenStreetMap contributors.
 - `pixi run --locked python -m pytest -q tests/test_osm.py` passed clipping tests on a tiny closed way and a two-way multipolygon relation.
+
+## Local reference preview · separate from steps 16 and 17
+
+- `pixi run --locked preview` created `web/atlas.html` with the eight GUGiK study areas, shaded surfaces and OSM footprints. It opens offline. No predicted buildings or IoU scores are displayed.
+- `node tests/preview.cjs` passed in headless Chromium at 1344 × 850 and 390 × 844. Checked feature selection, OSM links, district selection, zoom, reset and layer switches. Inspected the rendered layouts. This local reference check does not establish public load time or deployment.

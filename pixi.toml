@@ -37,7 +37,7 @@ labels = "python -m wroclaw_lidar.classes"
 annotation = "python -m wroclaw_lidar.annotation"
 quality = "python -m wroclaw_lidar.quality"
 pack = "python -m wroclaw_lidar.pack"
-data = { depends-on = ["prepare", "labels"] }
+data = { cmd = "python -m wroclaw_lidar.classes", depends-on = ["prepare"] }
 baseline = "python -m wroclaw_lidar.baseline"
 evaluate = "python -m wroclaw_lidar.evaluate"
 infer = "python -m wroclaw_lidar.infer"
@@ -45,7 +45,8 @@ buildings = "python -m wroclaw_lidar.buildings"
 osm = "python -m wroclaw_lidar.osm"
 compare = "python -m wroclaw_lidar.compare"
 web-data = "python -m wroclaw_lidar.web_data"
-web = "python -m http.server 8000 --bind 127.0.0.1 --directory web"
+preview = "python -m wroclaw_lidar.preview"
+web = { cmd = "python -m http.server 8000 --bind 127.0.0.1 --directory web", depends-on = ["preview"] }
 reproduce = "python -m wroclaw_lidar.reproduce"
 
 [feature.model.dependencies]

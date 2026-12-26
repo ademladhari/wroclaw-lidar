@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrocław • LiDAR survey atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16332d;font:15px/1.45 "Segoe UI",sans-serif;background:#f8f8f3}button,select{font:inherit;color:inherit;cursor:pointer}button{border:none;background:none}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #197ad0;outline-offset:-3px}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:320px 1fr}
+aside{padding:27px 24px 18px;display:flex;flex-direction:column;overflow:auto;z-index:2;box-shadow:4px 0 16px #13291d12}
+header{display:flex;align-items:center;gap:12px;margin-bottom:29px}h1{font-size:27px;line-height:1.04;margin:0 0 3px;letter-spacing:-.8px;font-weight:650}small{color:#49645a;font-size:13px}
+h2,.kicker{font-size:11px;letter-spacing:1.55px;font-weight:700;text-transform:uppercase;color:#4e675d;margin:0 0 10px}
+section{padding:21px 0;border-top:1px solid #d5dfd6}section:first-of-type{padding-top:0;border-top:none}
+select{display:block;width:100%;margin:7px 0 14px;padding:10px 11px;background:white;border:1px solid #c8d3cb;border-radius:7px;font-size:18px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats b{font-size:21px;letter-spacing:-.55px;font-weight:600;display:block;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:3px;background:#e6ebe4;border-radius:8px;padding:4px}.tabs button{flex:1;padding:8px 0;font-weight:600;font-size:14px;border-radius:6px}.tabs button[aria-pressed=true]{color:white;background:#155745;box-shadow:0 1px 3px #14272021}
+.switch{display:flex;align-items:center;width:100%;gap:9px;padding:0;margin-top:18px;text-align:left;font-size:14px;font-weight:600}.swatch{width:15px;height:13px;display:inline-block;border:2px solid #22332d;transform:skewY(-10deg)}.switch i{margin-left:auto;background:#abbab2;width:35px;height:20px;border-radius:12px;padding:3px}.switch i:before{content:"";background:white;display:block;width:14px;height:14px;border-radius:50%}.switch[aria-pressed=true] i{background:#155745}.switch[aria-pressed=true] i:before{transform:translateX(15px)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;font-size:13px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:13px;height:13px;border-radius:3px;background:var(--c)}
+#note{line-height:1.5;margin:19px 0 0;color:#4c645c;font-size:13px}
+footer{margin-top:auto;border-top:1px solid #d5dfd6;padding-top:16px;font-size:12px;color:#49645a}a{color:inherit;text-underline-offset:2px}
+#map{position:relative;min-height:0;overflow:hidden;background:#e4e9e4}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.floating{position:absolute;background:#fffef8f5;box-shadow:0 2px 12px #20332c33;border-radius:9px}
+nav{top:22px;right:20px;overflow:hidden}nav button{display:grid;place-content:center;width:42px;height:42px;font:24px/1 Arial}nav button+button{border-top:1px solid #d4ddd4}nav button:hover,.close:hover{background:#e5eee4}
+#scale{bottom:18px;left:20px;padding:7px 12px;font-size:12px;font-weight:600;pointer-events:none}
+#bar{border:2px solid #16332d;border-top:none;height:6px;margin:2px 0}
+#flag{top:22px;left:20px;display:flex;align-items:center;gap:8px;padding:10px 13px;font-size:13px;font-weight:600;pointer-events:none}
+#flag:before{content:"";width:8px;height:8px;border-radius:50%;background:#198768}
+#info{bottom:20px;right:20px;width:min(290px,calc(100% - 40px));padding:19px 20px}
+#info h3{margin:2px 0 13px;font-size:20px}#info p{margin:5px 0}.close{position:absolute;right:9px;top:8px;width:32px;height:32px;font-size:21px;border-radius:6px}#link{font-size:13px}
+#source{position:absolute;bottom:0;right:0;font-size:11px;background:#fdfef9ea;color:#263c33;padding:2px 7px}
+[hidden]{display:none!important}
+@media(max-height:720px) and (min-width:721px){aside{padding:18px 22px}header{margin-bottom:14px}section{padding:12px 0}#note{margin-top:10px}.legend{gap:7px}}
+@media(max-width:720px){main{grid-template-columns:1fr;grid-template-rows:1fr auto}#map{grid-row:1}aside{grid-row:2;padding:14px 17px;display:block;max-height:47dvh}header,footer,.stats,#note,.kicker,section h2{display:none}section{padding:0;border:0}select{margin:0 0 9px;padding:6px;font-size:16px}.switch{margin:12px 0}.legend{grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px}#flag{left:10px;top:10px;font-size:12px}nav{top:10px;right:10px}#scale{bottom:23px;left:10px}#info{bottom:22px;right:10px;padding:13px}#info h3{margin-bottom:4px}#source{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<header><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#155745"/><g stroke="#e3f2d9" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M7 18 24 9 41 18 24 27Z"/><path d="m7 24 17 9 17-9M7 30l17 9 17-9"/><path d="m16 18 8-4 8 4-8 4Z"/></g></svg><div><h1>Wrocław</h1><small>LiDAR survey atlas</small></div></header>
+<section><label class="kicker" for="area">Study area</label><select id="area" aria-label="Study area"></select>
+<div class="stats"><div><b id="pts"></b><small>LiDAR returns</small></div><div><b id="build"></b><small>OSM buildings</small></div></div></section>
+<section><h2>Survey view</h2><div class="tabs"><button id="classes" aria-pressed="true">Classes</button><button id="shade" aria-pressed="false">Hillshade</button></div>
+<button class="switch" id="toggle" aria-pressed="true"><span class="swatch"></span>OSM outlines<i></i></button></section>
+<section id="key"><h2>Official classification</h2><div class="legend">
+<span><i style="--c:#ce5635"></i>Building</span><span><i style="--c:#d6c6a9"></i>Ground</span>
+<span><i style="--c:#176658"></i>Tall vegetation</span><span><i style="--c:#2989cb"></i>Water</span>
+<span><i style="--c:#62ab63"></i>Mid vegetation</span><span><i style="--c:#a4a8ae"></i>Unclassified</span>
+<span><i style="--c:#b3d976"></i>Low vegetation</span><span><i style="--c:white;border:1px solid #ccc"></i>No return</span></div></section>
+<p id="note">Select an outline to inspect its mapped area. Colours show GUGiK’s survey labels. Model predictions are pending.</p>
+<footer>LiDAR · 12 Aug 2025<br>OpenStreetMap · 25 Dec 2026<br>EPSG:2177 · 1 m pixels</footer>
+</aside>
+<div id="map"><canvas tabindex="0" aria-label="Wrocław reference map. Arrow keys pan, plus and minus zoom, Home resets."></canvas>
+<div class="floating" id="flag">Wrocław · Reference data</div>
+<nav class="floating" aria-label="Map controls"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" title="Fit selected area" aria-label="Fit selected area"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/><circle cx="10" cy="10" r="2"/></svg></button></nav>
+<div class="floating" id="scale"><span id="metres"></span><div id="bar"></div></div>
+<div class="floating" id="info" hidden aria-live="polite"><button class="close" aria-label="Close building details">×</button><small id="district"></small><h3 id="type"></h3><p id="size"></p><p><small>OSM · 25 Dec 2026</small></p><a id="link" target="_blank" rel="noopener">View in OpenStreetMap ↗</a></div>
+<div id="source">LiDAR © GUGiK · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></div>
+</div></main>
+<script>
+const data=/*SURVEY_DATA*/[];
+if(!data.length) location.replace('atlas.html');
+const el=id=>document.getElementById(id), map=document.querySelector('canvas'), ctx=map.getContext('2d');
+const select=el('area'), panel=el('info');
+new ResizeObserver(()=>repaint()).observe(map);
+let x=6432800,y=5664750,z=1,w,h,mode="classes",outlines=true,selected=null,frame=0;
+const repaint=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+function draw(){
+ frame=0;
+ const ratio=Math.min(devicePixelRatio||1,2);
+ w=map.clientWidth;h=map.clientHeight;
+ if(map.width!==Math.round(w*ratio)||map.height!==Math.round(h*ratio)){
+   map.width=Math.round(w*ratio); map.height=Math.round(h*ratio);
+ }
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.fillStyle="#e4e9e4";ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle="#d2dbd4";ctx.lineWidth=1;
+ const step=z>.8?100:500;
+ ctx.beginPath();
+ for(let i=(w/2-x*z)%(step*z);i<w;i+=step*z){ctx.moveTo(i,0);ctx.lineTo(i,h)}
+ for(let i=(h/2+y*z)%(step*z);i<h;i+=step*z){ctx.moveTo(0,i);ctx.lineTo(w,i)}
+ ctx.stroke();
+ ctx.translate(w/2,h/2);ctx.scale(z,-z);ctx.translate(-x,-y);
+ const visible=([l,b,r,t])=>l<x+w/(2*z)&&r>x-w/(2*z)&&b<y+h/(2*z)&&t>y-h/(2*z);
+ for(const d of data){
+   if(!d.sheets.some(visible)) continue;
+   ctx.save();ctx.beginPath();
+   for(const [l,b,r,t] of d.sheets)ctx.rect(l,b,r-l,t-b);
+   ctx.clip();ctx.translate(d.x,d.y);ctx.scale(1,-1);ctx.imageSmoothingEnabled=z<2;
+   if(d[mode].naturalWidth)ctx.drawImage(d[mode],0,0);
+   if(mode==='classes'&&d.shade.naturalWidth){
+      ctx.globalAlpha=.42;ctx.globalCompositeOperation="multiply";ctx.drawImage(d.shade,0,0)
+   }
+   ctx.restore();
+ }
+ if(outlines)for(const d of data)for(const f of d.buildings){
+   if(!visible(f.box))continue;
+   if(!f.path){const p=f.path=new Path2D();for(const ring of f.rings){
+     ring.forEach(([a,b],n)=>n?p.lineTo(a,b):p.moveTo(a,b));p.closePath()
+   }}
+   ctx.strokeStyle=mode==='classes'?'#192823c7':'#136249';ctx.lineWidth=(z<.7?.65:1.35)/z;
+   ctx.stroke(f.path)
+ }
+ if(selected&&outlines){ctx.fillStyle="#ffdf4f99";ctx.fill(selected.path,'evenodd');ctx.strokeStyle="#ffec74";ctx.lineWidth=3/z;ctx.stroke(selected.path)}
+ const m=[5,10,20,25,50,100,200,250,500,1000].filter(v=>v*z<110).pop()||5;
+ el("metres").textContent=m+" m";el("bar").style.width=(m*z)+"px"
+}
+function hide(){panel.hidden=true;selected=null;repaint()}
+function choose(fit=false){
+ const d=data[select.selectedIndex];hide();
+ el("pts").textContent=(d.points/1e6).toFixed(1)+"M";el("build").textContent=d.buildings.length.toLocaleString("en-US");
+ const box=d.sheets[0];
+ x=(box[0]+box[2])/2;y=(box[1]+box[3])/2;
+ if(d.name==='Odra'){x=6432850;y=5664800}
+ z=Math.max(.4,Math.min(map.clientWidth/620,map.clientHeight/475));
+ if(fit){
+   const l=Math.min(...d.sheets.map(r=>r[0])),b=Math.min(...d.sheets.map(r=>r[1])),
+     r=Math.max(...d.sheets.map(r=>r[2])),t=Math.max(...d.sheets.map(r=>r[3]));
+   x=(r+l)/2;y=(t+b)/2;z=.85*Math.min(map.clientWidth/(r-l),map.clientHeight/(t-b))
+ }
+ repaint()
+}
+function zoom(f,a=w/2,b=h/2){
+ const old=z;z=Math.min(16,Math.max(.05,z*f));x+=(a-w/2)*(1/old-1/z);y-=(b-h/2)*(1/old-1/z);repaint()
+}
+function pick(a,b){
+ hide();if(!outlines)return;
+ const lon=x+(a-w/2)/z,lat=y-(b-h/2)/z;
+ ctx.save();ctx.resetTransform();
+ for(const d of data)for(const f of d.buildings){
+   const [l,s,r,t]=f.box;
+   if(lon<l||lon>r||lat<s||lat>t||!f.path||!ctx.isPointInPath(f.path,lon,lat,"evenodd"))continue;
+   selected=f;panel.hidden=false;
+   el("district").textContent=d.name;el("type").textContent=f.kind==='yes'?'Building':f.kind.replaceAll('_',' ').replace(/^./,s=>s.toUpperCase());
+   el("size").textContent=f.area.toLocaleString('en-US')+" m² in study area";
+   el("link").href="https://www.openstreetmap.org/"+f.id;
+   ctx.restore();return
+ }
+ ctx.restore()
+}
+const active=new Map();let start=null,gap=0;
+const dist=()=>{const [a,b]=[...active.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+map.onpointerdown=e=>{
+ map.setPointerCapture(e.pointerId);active.set(e.pointerId,[e.offsetX,e.offsetY]);start=active.size===1?[e.offsetX,e.offsetY]:null;if(active.size===2)gap=dist()
+};
+map.onpointermove=e=>{
+ const p=active.get(e.pointerId);if(!p)return;
+ active.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(active.size===2){const g=dist();if(gap>0&&g>0)zoom(g/gap);gap=g;return}
+ if(start&&Math.hypot(start[0]-e.offsetX,start[1]-e.offsetY)>4)start=null;
+ x-=(e.offsetX-p[0])/z;y+=(e.offsetY-p[1])/z;repaint()
+};
+map.onpointerup=e=>{if(start)pick(e.offsetX,e.offsetY);start=null;active.delete(e.pointerId)};
+map.onpointercancel=e=>{start=null;active.delete(e.pointerId)};
+map.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)};
+map.onkeydown=e=>{
+ switch(e.key){case '+':case '=':zoom(1.5);break;case '-':zoom(1/1.5);break;
+ case 'ArrowUp':y+=70/z;break;case 'ArrowDown':y-=70/z;break;case 'ArrowLeft':x-=70/z;break;
+ case 'ArrowRight':x+=70/z;break;case 'Home':choose(true);break;case 'Escape':hide();break;default:return}
+ e.preventDefault();repaint()
+};
+el("plus").onclick=()=>zoom(1.5);el("minus").onclick=()=>zoom(1/1.5);el("reset").onclick=()=>choose(true);
+document.querySelector('.close').onclick=hide;
+el("toggle").onclick=()=>{outlines=!outlines;el("toggle").setAttribute("aria-pressed",outlines);hide()};
+for(const k of ['classes','shade'])el(k).onclick=()=>{mode=k;for(const name of ['classes','shade'])el(name).setAttribute("aria-pressed",mode===name);el("key").hidden=mode!=='classes';repaint()};
+for(const d of data){
+ select.add(new Option(d.name,d.name));
+ for(const k of ["classes","shade"]){const src=d[k];d[k]=new Image();d[k].onload=repaint;d[k].src=src}
+}
+select.value='Odra';select.onchange=()=>choose();window.onresize=repaint;if(data.length)choose();
+</script></body></html>

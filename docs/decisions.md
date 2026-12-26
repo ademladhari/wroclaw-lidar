@@ -63,3 +63,7 @@
 - Reject the official class field as a substitute for model predictions. Use the prescribed 0.5 m grid, a 3 × 3 square for one closing and one opening, four-connected components, a topology-preserving 0.35 m simplification and the 10 m² cutoff. Calculate roof statistics from source points remaining inside retained raster components.
 - The dated 183,697,600-byte PBF was read in memory to conserve storage. Reassemble areas with pyosmium, clip exactly to sheets in EPSG:2177, then merge pieces of the same OSM object within each district. The 8,157 records contain 8,103 way fragments and 54 relation fragments. One invalid feature could not be retained during regional processing. The study-area impact is unknown because the feature ID was not recorded. No LiDAR polygons have been substituted for missing OSM geometry.
 - Match by descending IoU with deterministic ties and one use per feature. Union adjoining footprints for the second score. Geometry alone cannot establish that a building changed since the flight. Store overlap and candidate causes separately from any future manually verified temporal explanation.
+
+## Offline preview
+
+- Make a standalone quality-control atlas from the verified survey and OSM data while training is pending. Keep the display in EPSG:2177 with no external basemap requests. It uses the official highest-return image and a hillshade for context. Leave the production MapLibre, PMTiles, Potree and deployment checks open. Avoid giving an agreement score to official labels or colouring OSM with simulated model output.
