@@ -1,0 +1,7 @@
+seed: 20261226
+points: 2048
+rotation: true
+reflect: true
+scale: [0.95, 1.05]
+jitter_m: 0.015
+archive: data/blocks.zip
