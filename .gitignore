@@ -1,0 +1,25 @@
+/.tools/
+/.pixi/
+/data/
+/tmp/
+/Build plan*.pdf
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+*.las
+*.laz
+!tests/fixtures/*.laz
+!labels/*.laz
+*.osm.pbf
+*.ckpt
+*.pt
+*.pth
+mlruns/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.DS_Store
+Thumbs.db

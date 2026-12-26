@@ -1,0 +1,46 @@
+[workspace]
+name = "wroclaw-lidar"
+version = "0.1.0"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+pdal = ">=2.8,<3"
+python-pdal = ">=3.4,<4"
+gdal = ">=3.9,<4"
+laspy = ">=2.5,<3"
+lazrs-python = "*"
+rasterio = ">=1.4,<2"
+geopandas = ">=1,<2"
+shapely = ">=2,<3"
+pyosmium = ">=4,<5"
+numpy = ">=2,<3"
+pyproj = ">=3,<4"
+pyyaml = ">=6,<7"
+ruff = "*"
+mypy = "*"
+pytest = "*"
+
+[activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
+
+[tasks]
+lint = "ruff check src tests && ruff format --check src tests"
+typecheck = "mypy src tests"
+test = "python -m pytest -q"
+check = { depends-on = ["lint", "typecheck", "test"] }
+download = "python -m wroclaw_lidar.download"
+inspect = { cmd = "python -m wroclaw_lidar.inspect", depends-on = ["download"] }
+prepare = { cmd = "python -m wroclaw_lidar.prepare", depends-on = ["inspect"] }
+data = { depends-on = ["prepare"] }
+baseline = "python -m wroclaw_lidar.baseline"
+train = "python -m wroclaw_lidar.train"
+evaluate = "python -m wroclaw_lidar.evaluate"
+infer = "python -m wroclaw_lidar.infer"
+buildings = "python -m wroclaw_lidar.buildings"
+osm = "python -m wroclaw_lidar.osm"
+compare = "python -m wroclaw_lidar.compare"
+web-data = "python -m wroclaw_lidar.web_data"
+web = "python -m http.server 8000 --bind 127.0.0.1 --directory web"
+reproduce = "python -m wroclaw_lidar.reproduce"
