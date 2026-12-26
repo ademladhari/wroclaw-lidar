@@ -1,7 +1,8 @@
 # Wrocław LiDAR
 
 An airborne LiDAR study of Wrocław with a working offline reference atlas.
-The project is in progress. Human corrections and full GPU training are outstanding.
+The first RandLA-Net checkpoint has been trained. Human corrections, model
+comparisons, final evaluation and public deployment are in progress.
 
 ![The Odra and central Wrocław, coloured by official GUGiK point class](results/inspection/odra-classes.png)
 
@@ -30,6 +31,15 @@ is pending.
 - [OpenStreetMap extract and district counts](results/osm.json).
 - [Packed training blocks](results/blocks.json) and [loader sanity test](results/loader.json).
   The sanity test measures memorization of one training block only.
+- [First RandLA-Net run](results/runs/randlanet-none-20261226T225253169828Z/metrics.json)
+  reached 84.37% mean IoU and 90.75% building IoU on sampled official validation
+  labels. The geometry baseline scores every retained validation point. Direct
+  comparison needs identical evaluation points. Both test sets are still sealed.
+
+![Official and predicted classes on a Stare Miasto training core](results/runs/randlanet-none-20261226T225253169828Z/training-view.png)
+
+This [training sample](results/runs/randlanet-none-20261226T225253169828Z/training-view.json)
+illustrates possible building mistakes at the tree line and around parked vehicles.
 
 ## Pipeline
 

@@ -107,13 +107,16 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked check` passed 32 tests including sample selection, shape, orientation, feature bounds and denial of holdout loading. Seed 20261226 in [dataset.yaml](../config/dataset.yaml).
 - `pixi run --locked -e model sanity` at 134b9d4 loaded 1,438.12 training blocks/s on the local i7-13700 and overfit one block to 99.56% training accuracy. This is a pipeline sanity check only. [Loader measurements](../results/loader.json).
 
-## Steps 10 and 11 · GPU runs pending
+## Steps 10 and 11 · GPU comparison underway
 
 - 2026-12-26 · `pixi run --locked -e model python -m pytest -q tests/test_models.py` passed two model tests covering finite outputs, gradients and isolation between batch members.
 - `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
 - [GPU notebook](../notebooks/train.ipynb) pins the training code and checks the archive hash. Its three code cells passed Python parsing. [Training instructions](training.md) cover private upload, outputs and the repeat run. The GPU and MLflow paths still require a live GPU session. Do not select or publish a winning model before the comparison runs exist.
 
 - `pixi run --locked pack --thin` on 58ea23b capped the training pool at four returns per m². [Audit](../results/blocks-thin.json) confirms 23,803,847 retained before sampling and 545 byte-identical validation blocks. `pixi run --locked -e model train --smoke --thin` reloaded the checkpoint. `pixi run --locked check` passed 39 tests, including across-chunk density limits and excluding the repeat from model selection.
+
+- 2026-12-27 · `.venv/Scripts/python.exe -m wroclaw_lidar.train --model randlanet` with PYTHONPATH=src, RTX 5060, seed 20261226, 879b920. [First full run](../results/runs/randlanet-none-20261226T225253169828Z/metrics.json) stopped at epoch 46 after 665.83 s. Best sampled validation mean IoU 84.37% at epoch 38. The local checkpoint passed a reload and a SHA-256 check. The repeat and remaining jobs were queued with `python -m wroclaw_lidar.suite results/runs/randlanet-none-20261226T225253169828Z`.
+- `python -m wroclaw_lidar.training_view results/runs/randlanet-none-20261226T225253169828Z` applied the saved weights on CPU to a buffered training core. [Image](../results/runs/randlanet-none-20261226T225253169828Z/training-view.png) shows 189,648 core points. Picked a tile with a mixture of buildings, vegetation and ground by training class counts. It provides no evidence of generalization.
 
 ## Steps 12, 13 and 15 · dependent on trained predictions
 
