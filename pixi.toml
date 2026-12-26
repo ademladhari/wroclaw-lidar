@@ -48,3 +48,14 @@ compare = "python -m wroclaw_lidar.compare"
 web-data = "python -m wroclaw_lidar.web_data"
 web = "python -m http.server 8000 --bind 127.0.0.1 --directory web"
 reproduce = "python -m wroclaw_lidar.reproduce"
+
+[feature.model.dependencies]
+pytorch-cpu = ">=2.8,<3"
+pytorch_geometric = "2.8.*"
+
+[environments]
+default = { features = [], solve-group = "standard" }
+model = { features = ["model"], solve-group = "standard" }
+
+[feature.model.tasks]
+sanity = "python -m wroclaw_lidar.sanity"
