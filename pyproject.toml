@@ -11,5 +11,5 @@ strict = true
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["osgeo.*", "pdal.*", "laspy.*", "osmium.*", "rasterio.*", "geopandas.*", "shapely.*"]
+module = ["osgeo.*", "pdal.*", "laspy.*", "osmium.*", "rasterio.*", "geopandas.*", "shapely.*", "yaml"]
 ignore_missing_imports = true

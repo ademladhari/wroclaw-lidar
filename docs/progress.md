@@ -50,3 +50,9 @@ Configuration in `pixi.toml`, `pixi.lock`, and `pyproject.toml`.
 | `git check-ignore data/raw/test.laz data/manifest.csv .tools/pixi.exe .pixi/envs/default/python.exe` | All four paths excluded. |
 
 Later Pixi tasks reserve their command names. Implementations arrive in step order.
+
+## Step 2 · in progress
+
+- `pixi run --locked download` queried the GUGiK WFS index and checked the 25 selected URLs on 2026-12-26. All selected sheets have survey date 2025-08-12. The HTTP content lengths total 5,261,651,234 bytes. This is the expected size pending full verification.
+- `pixi run --locked check` passed locally with nine tests, including paginated date selection, wrong height systems, partial transfers, caching and checksum mismatch.
+- Wait for the active transfer to finish before starting another run. A second run must use the local files, report zero downloads and produce an identical manifest. Record the totals here before ticking step 2.
