@@ -11,7 +11,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 - [x] 4. Clean, add height above ground, tile and split
 
 ## Phase 2 – Labels and baseline
-- [ ] 5. Class mapping and training labels
+- [x] 5. Class mapping and training labels
 - [ ] 6. Your corrected test tiles
 - [ ] 7. Label-quality report
 - [ ] 8. Rule-based baseline
@@ -74,3 +74,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked python -m wroclaw_lidar.prepare` ran twice. `Get-FileHash data/processed/*.npz,results/preparation.json,docs/data-report.md` before and after plus `Compare-Object` found all 27 SHA-256 checksums identical. [Summary](../results/preparation.json) hash `2fb989b8110221855d0b4b7be1ddc6d8b0a9bedf4f6c9ce5a3ead13106d834a9`.
 - `pixi run --locked check` passed lint, strict typing and 15 local tests including a real buffered training tile. [CI](https://github.com/ademladhari/wroclaw-lidar/actions/runs/51982712402) passed on both platforms. CI skips the full survey integration test.
 - [Class counts](data-report.md#spatial-split) cover all seven retained source codes in every split. The 25 indexed archives use 10,684,006 bytes plus the original LAZ. The 4,000 cores retain 674,290,108 returns. Excluding Sępolno, 68.9% of the tiles train, 15.5% validate and 15.6% test.
+
+## Step 5 checks · 2026-12-26
+
+- `pixi run --locked labels` used the aggregate tables from c3cea84 with [classes.yaml](../config/classes.yaml) on i7-13700, no random sampling. All five labels occur in all four splits. See [class balance](data-report.md#project-class-balance) and [loss weights](../results/classes.json).
+- `pixi run --locked check` passed Ruff, mypy and 17 tests. Mapping was checked on the sample LAZ and water code 9. Altering non-training counts left all loss weights unchanged.

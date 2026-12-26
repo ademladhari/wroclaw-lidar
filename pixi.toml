@@ -33,7 +33,8 @@ check = { depends-on = ["lint", "typecheck", "test"] }
 download = "python -m wroclaw_lidar.download"
 inspect = { cmd = "python -m wroclaw_lidar.inspect", depends-on = ["download"] }
 prepare = { cmd = "python -m wroclaw_lidar.prepare", depends-on = ["inspect"] }
-data = { depends-on = ["prepare"] }
+labels = "python -m wroclaw_lidar.classes"
+data = { depends-on = ["prepare", "labels"] }
 baseline = "python -m wroclaw_lidar.baseline"
 train = "python -m wroclaw_lidar.train"
 evaluate = "python -m wroclaw_lidar.evaluate"

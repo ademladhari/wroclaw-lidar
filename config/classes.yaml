@@ -1,0 +1,10 @@
+# Index in this list is the contiguous model target. LAS codes stay interoperable.
+# Cleaning excludes noise (7) and overlap (12) before label assignment.
+classes:
+  - {name: other,     las: 1, source: [0, 1]}
+  - {name: ground,    las: 2, source: [2]}
+  - {name: vegetation, las: 5, source: [3, 4, 5]}
+  - {name: building,  las: 6, source: [6]}
+  - {name: water,     las: 9, source: [9]}
+fallback: other
+weighting: inverse_sqrt_train_frequency

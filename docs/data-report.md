@@ -105,3 +105,17 @@ Excluded points by reason
 - overlap — 0
 - outlier — 8,606
 - guard — 8,383,389
+
+## Project class balance
+
+Each cell shows core points and their share within the split. Weights are inverse square roots of training frequencies scaled to mean one. Engineering objects in code 6 stay in building for supervision. Report bridge errors separately during evaluation.
+
+| Split | other | ground | vegetation | building | water |
+|---|---:|---:|---:|---:|---:|
+| train | 9,993,073 (2.45%) | 142,118,227 (34.88%) | 177,969,943 (43.69%) | 74,688,631 (18.33%) | 2,622,450 (0.64%) |
+| validation | 1,728,528 (1.83%) | 31,550,406 (33.37%) | 47,999,540 (50.77%) | 12,628,044 (13.36%) | 635,529 (0.67%) |
+| test | 2,456,516 (2.93%) | 26,707,466 (31.84%) | 34,130,174 (40.69%) | 18,731,745 (22.33%) | 1,860,756 (2.22%) |
+| unseen | 928,227 (1.05%) | 28,013,575 (31.66%) | 49,358,476 (55.79%) | 9,787,045 (11.06%) | 381,757 (0.43%) |
+| Loss weight | 1.3089 | 0.3471 | 0.3102 | 0.4788 | 2.5551 |
+
+[Mapping](../config/classes.yaml) · [Counts and weights](../results/classes.json)
