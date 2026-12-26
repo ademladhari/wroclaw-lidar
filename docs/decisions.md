@@ -68,6 +68,7 @@
 - Reject the official class field as a substitute for model predictions. Use the prescribed 0.5 m grid, a 3 × 3 square for one closing and one opening, four-connected components, a topology-preserving 0.35 m simplification and the 10 m² cutoff. Calculate roof statistics from source points remaining inside retained raster components.
 - The dated 183,697,600-byte PBF was read in memory to conserve storage. Reassemble areas with pyosmium, clip exactly to sheets in EPSG:2177, then merge pieces of the same OSM object within each district. The 8,157 records contain 8,103 way fragments and 54 relation fragments. One invalid feature could not be retained during regional processing. The study-area impact is unknown because the feature ID was not recorded. No LiDAR polygons have been substituted for missing OSM geometry.
 - Match by descending IoU with deterministic ties and one use per feature. Union adjoining footprints for the second score. Geometry alone cannot establish that a building changed since the flight. Store overlap and candidate causes separately from any future manually verified temporal explanation.
+- A second roof could be assigned to an alternative partner while the output still pointed at its largest overlap. Preserve both best_iou and pair_iou, use the actual partner for the matched OSM key, and count district fragments when pooling results. Keep non-matches in the best-overlap histogram.
 
 ## Offline preview
 

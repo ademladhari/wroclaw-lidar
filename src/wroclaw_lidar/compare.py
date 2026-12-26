@@ -1,6 +1,9 @@
 """Spatial agreement between independently extracted roofs and OSM footprints."""
 
 import json
+import platform
+import subprocess
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +11,7 @@ import geopandas as gpd
 import numpy as np
 import rasterio.features
 import shapely
+from PIL import Image, ImageDraw, PngImagePlugin
 from rasterio.transform import from_origin
 
 from .buildings import OUT as LIDAR
@@ -61,12 +65,14 @@ def match(
     best_pred: dict[int, tuple[int, float]] = {}
     best_ref: dict[int, tuple[int, float]] = {}
     pairs: dict[int, int] = {}
+    pair_scores: dict[int, float] = {}
     taken = set()
     for negative, i, j in sorted(candidates):
         best_pred.setdefault(i, (j, -negative))
         best_ref.setdefault(j, (i, -negative))
         if -negative >= THRESHOLD and i not in pairs and j not in taken:
             pairs[i] = j
+            pair_scores[i] = -negative
             taken.add(j)
     rows = []
     for i, geom in enumerate(predicted):
@@ -87,6 +93,7 @@ def match(
                 side="lidar",
                 source=i,
                 partner=pairs.get(i, -1),
+                pair_iou=pair_scores.get(i),
                 nearest=j,
                 best_iou=score,
                 reason=flag,
@@ -102,6 +109,7 @@ def match(
                 side="osm",
                 source=j,
                 partner=-1,
+                pair_iou=None,
                 nearest=i,
                 best_iou=score,
                 reason="no roof overlap" if i < 0 else "review",
@@ -117,6 +125,87 @@ def metrics(counts: dict[str, int]) -> dict[str, float | None]:
         recall=m / r if r else None,
         f1=2 * m / (p + r) if p + r else None,
     )
+
+
+def histogram(values: list[float], path: Path) -> None:
+    counts, _ = np.histogram(values, bins=np.linspace(0, 1, 11))
+    canvas = Image.new("RGB", (820, 370), "#f6f7f2")
+    draw = ImageDraw.Draw(canvas)
+    draw.text((34, 20), "Best overlap per LiDAR footprint", fill="#142f3a", font_size=22)
+    for i, value in enumerate(counts):
+        x = 42 + i * 74
+        top = 291 - int(value * 202 / max(1, int(counts.max())))
+        draw.rectangle((x, top, x + 62, 291), fill="#0b786c" if i >= 5 else "#c25935")
+        draw.text((x + 30, top - 16), str(value), fill="#142f3a", anchor="mm", font_size=16)
+        draw.text(
+            (x + 30, 310), f"{i * 10}–{i * 10 + 10}%", fill="#142f3a", anchor="mm", font_size=12
+        )
+    draw.text(
+        (34, 338), "GUGiK and © OpenStreetMap contributors · ODbL 1.0", fill="#385265", font_size=14
+    )
+    meta = PngImagePlugin.PngInfo()
+    meta.add_text("CRS", "EPSG:2177")
+    canvas.save(path, pnginfo=meta)
+
+
+def render(summaries: dict[str, dict[str, Any]], rows: list[dict[str, Any]], dest: Path) -> None:
+    def pct(v: float | None) -> str:
+        return "—" if v is None else f"{v:.2%}"
+
+    values = [r["best_iou"] for r in rows if r["side"] == "lidar"]
+    histogram(values, dest / "iou.png")
+    lines = [
+        "# Roof and wall agreement",
+        "",
+        "Each 0.5 m pixel contributes once to the area intersection or union. "
+        "The overall totals sum district fragments. An outline crossing two areas "
+        "can contribute to both. Building matches require IoU ≥ 0.50 with one use per outline.",
+        "",
+    ]
+    for kind, title in [
+        ("individual", "Individual OSM features"),
+        ("merged", "Shared-wall blocks"),
+    ]:
+        lines += [
+            "## " + title,
+            "",
+            "| Area | Area IoU | Roofs | Reference | Paired | Precision | Recall | F1 |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for district, stats in summaries.items():
+            r = stats[kind]
+            lines.append(
+                f"| {district} | {pct(stats['area_iou'])} | {r['predicted']:,} | "
+                f"{r['reference']:,} | {r['matched']:,} | {pct(r['precision'])} | "
+                f"{pct(r['recall'])} | {pct(r['f1'])} |"
+            )
+        lines.append("")
+    lines += [
+        "## Overlap distribution",
+        "",
+        "![Best IoU per roof in ten bins](iou.png)",
+        "",
+        "Bins include their lower bound. The last includes 100%. The histogram "
+        "includes unmatched roofs and shows each roof’s best overlap before pairing. "
+        "Use pair_iou for accepted pairs.",
+        "",
+        "## Review candidates",
+        "",
+        "These are geometry-based flags. Roof overhangs, joined tenements, tree "
+        "cover and changes since acquisition can explain differences. Dates alone "
+        "cannot establish that a building was added or demolished.",
+        "",
+    ]
+    for reason in sorted({r["reason"] for r in rows}):
+        subset = [r for r in rows if r["reason"] == reason]
+        lines.append(f"- {reason} · {len(subset):,} records")
+    lines += [
+        "",
+        "GUGiK LiDAR and © [OpenStreetMap contributors]"
+        "(https://www.openstreetmap.org/copyright). Derived data under "
+        "[ODbL 1.0](OSM-LICENCE.md).",
+    ]
+    (dest / "compare.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -138,6 +227,8 @@ def main() -> None:
             i, j = row["source"], row["nearest"]
             if row["side"] == "osm":
                 i, j = j, i
+            elif row["partner"] >= 0:
+                j = row["partner"]
             row.update(
                 district=district,
                 lidar_id=int(a.lidar_id[i]) if i >= 0 else None,
@@ -168,6 +259,24 @@ def main() -> None:
     )
     Path("results/compare.json").write_text(
         json.dumps(summaries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    render(summaries, all_rows, Path("results"))
+    Path("results/compare-run.json").write_text(
+        json.dumps(
+            dict(
+                date=datetime.now().astimezone().isoformat(),
+                hardware=platform.processor(),
+                commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                crs="EPSG:2177",
+                seed=None,
+                config="src/wroclaw_lidar/compare.py",
+                resolution=RESOLUTION,
+                threshold=THRESHOLD,
+            ),
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
     )
 
 

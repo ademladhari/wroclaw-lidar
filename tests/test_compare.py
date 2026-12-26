@@ -1,7 +1,24 @@
+from pathlib import Path
+
 import pytest
+from PIL import Image
 from shapely.geometry import box
 
-from wroclaw_lidar.compare import area_counts, blocks, match, metrics
+from wroclaw_lidar.compare import area_counts, blocks, match, metrics, render
+
+
+def test_assignment_can_differ_from_largest_overlap(tmp_path: Path) -> None:
+    first = box(0, 0, 10, 10)
+    roofs = [first, box(1, 0, 11, 10)]
+    references = [first, box(4, 0, 14, 10)]
+    counts, rows = match(roofs, references)
+    assert rows[1]["nearest"] == 0 and rows[1]["partner"] == 1
+    assert rows[1]["pair_iou"] == pytest.approx(7 / 13)
+    scores = dict(**counts, **metrics(counts))
+    render({"overall": dict(area_iou=0.5, individual=scores, merged=scores)}, rows, tmp_path)
+    assert "50.00%" in (tmp_path / "compare.md").read_text(encoding="utf-8")
+    with Image.open(tmp_path / "iou.png") as image:
+        assert image.info["CRS"] == "EPSG:2177"
 
 
 def test_wall_sharing_and_duplicate_matches() -> None:
