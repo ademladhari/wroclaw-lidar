@@ -27,6 +27,18 @@ class Response(io.BytesIO):
         self.headers = {"ETag": '"sample"', "Content-Range": span}
 
 
+@pytest.fixture(autouse=True)
+def fixture_space(monkeypatch: pytest.MonkeyPatch) -> None:
+    # No multi-GB reservation for the in-memory HTTP fixture.
+    monkeypatch.setattr(dl, "RESERVE", 0)
+
+
+def test_disk_guard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dl, "RAW", tmp_path)
+    with pytest.raises(SystemExit, match="Insufficient space"):
+        dl.fetch(replace(ITEM, size_bytes=10**18))
+
+
 def test_choose_newest_date_across_pages() -> None:
     def page(day: str, more: bool, height: str = ITEM.height_system) -> ET.Element:
         link = 'next="more"' if more else ""
