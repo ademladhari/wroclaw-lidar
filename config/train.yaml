@@ -1,6 +1,6 @@
 seed: 20261226
 archive: data/blocks.zip
-batch_size: 4
+batch_size: 16
 epochs: 60
 patience: 8
 learning_rate: 0.001

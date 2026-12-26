@@ -99,7 +99,8 @@ def run(cfg: dict[str, Any]) -> Path:
         sha = hashlib.sha256()
         for chunk in iter(lambda: file.read(1024**2), b""):
             sha.update(chunk)
-    reference = json.loads(Path("results/blocks.json").read_text())
+    pack = "blocks-thin" if cfg.get("thin") else "blocks"
+    reference = json.loads(Path(f"results/{pack}.json").read_text())
     if sha.hexdigest() != reference["sha256"]:
         raise ValueError("Training archive differs from the verified pack")
     train = Blocks(archive, "train", augment=True)
@@ -120,7 +121,8 @@ def run(cfg: dict[str, Any]) -> Path:
     scaler = torch.amp.GradScaler("cuda", enabled=cfg["mixed_precision"])
     criterion = nn.CrossEntropyLoss(weight=torch.tensor(weights, device=device))
     now = datetime.now(UTC)
-    name = f"{cfg['model']}-{cfg['drop']}-{now:%Y%m%dT%H%M%S%fZ}"
+    variant = "thin" if cfg.get("thin") else cfg["drop"]
+    name = f"{cfg['model']}-{variant}-{now:%Y%m%dT%H%M%S%fZ}"
     output = (Path("data/smoke") if smoke else Path("results/runs")) / name
     output.mkdir(parents=True)
     (output / "config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
@@ -131,9 +133,11 @@ def run(cfg: dict[str, Any]) -> Path:
         hardware=platform.processor() if smoke else torch.cuda.get_device_name(device),
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         torch=str(torch.__version__),
+        cuda=torch.version.cuda,
         parameters=sum(p.numel() for p in net.parameters()),
         weights=weights,
         smoke=smoke,
+        complete=False,
         epochs=[],
     )
     if not smoke:
@@ -174,7 +178,9 @@ def run(cfg: dict[str, Any]) -> Path:
             tmp.replace(output / "best.pt")
         scheduler.step()
         info["wall_seconds"] = time.perf_counter() - started
-        (output / "metrics.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+        temp = output / "metrics.tmp"
+        temp.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+        temp.replace(output / "metrics.json")
         if number - info["best_epoch"] >= cfg["patience"]:
             break
     if not smoke:
@@ -183,6 +189,11 @@ def run(cfg: dict[str, Any]) -> Path:
     train.close()
     valid.close()
     net.load_state_dict(torch.load(output / "best.pt", map_location=device, weights_only=True))
+    with (output / "best.pt").open("rb") as stream:
+        info.update(checkpoint_sha256=hashlib.file_digest(stream, "sha256").hexdigest())
+    info["complete"] = True
+    temp.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    temp.replace(output / "metrics.json")
     return output
 
 
@@ -192,9 +203,13 @@ def main() -> None:
     parser.add_argument("--model", choices=["randlanet", "pointnet2"])
     parser.add_argument("--drop", choices=["none", "height", "intensity"])
     parser.add_argument("--archive", type=str)
+    parser.add_argument("--thin", action="store_true", help="Use the 4 returns/m² training pack")
     parser.add_argument("--smoke", action="store_true", help="Run one CPU batch in each split")
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    cfg["thin"] = args.thin or cfg.get("thin", False)
+    if cfg["thin"]:
+        cfg["archive"] = "data/blocks-thin.zip"
     for key in ("model", "archive", "drop"):
         if getattr(args, key) is not None:
             cfg[key] = getattr(args, key)

@@ -6,5 +6,7 @@ $(STAGES):
 	$(PIXI) run --locked $@
 
 .PHONY: train
+GPU_PYTHON ?= $(if $(wildcard .venv/Scripts/python.exe),.venv/Scripts/python.exe,.venv/bin/python)
+train: export PYTHONPATH = src
 train:
-	$(PIXI) run --locked -e model train
+	$(GPU_PYTHON) -m wroclaw_lidar.train $(ARGS)

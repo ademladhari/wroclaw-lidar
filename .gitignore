@@ -20,6 +20,7 @@ __pycache__/
 *.pth
 mlruns/
 results/runs/*/mlflow.db*
+results/runs/*/*.tmp
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
