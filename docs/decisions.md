@@ -85,3 +85,7 @@
 
 - One upstream test filename exceeded the Windows limit. Build Tippecanoe 2.79.0 from its pinned Git revision inside Docker and mount only data/web for vector conversion with networking disabled. Use the existing GUGiK rasters for background context to avoid requesting third-party tiles. Mask missing sheets by footprint because white rectangular gaps obscured the study boundary.
 - Check the real OSM-only archive with a local range server before the model-derived layers exist. Keep that mode explicit. The first browser test waited on body visibility even though its positioned children were already visible. Measure the first idle event using DOM attachment instead. Local smoke measurements must stay separate from a public load test.
+
+## Reproducibility · 2026-12-27
+
+- A fresh checkout under tmp caused duplicate collection during local pytest discovery. Constrain discovery to the project's tests directory. Separate the atlas-only check, which works directly from GitHub, from GPU validation replay, which needs the two local block archives and the saved checkpoints. Verify each confusion matrix to catch failures hidden by an unchanged aggregate score.

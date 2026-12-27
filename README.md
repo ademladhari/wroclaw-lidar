@@ -52,6 +52,11 @@ disk access. [All runs](results/models.md) include the height, intensity and
 density experiments and a separate repeat. The [model card](docs/model-card.md)
 describes the intended use and limitations.
 
+`pixi run reproduce --atlas-only` works from the public checkout. With the local
+GPU environment, block archives and the saved checkpoints, `pixi run reproduce`
+also [replays validation](results/validation-replay.json). Each confusion matrix
+matched exactly. Final test reproduction is pending human annotations.
+
 ![Official and predicted classes on a Stare Miasto training core](results/runs/pointnet2-none-20261226T231621749379Z/training-view.png)
 
 This [training sample](results/runs/pointnet2-none-20261226T231621749379Z/training-view.json)
@@ -84,6 +89,14 @@ The full data command downloads the [pinned LAZ files](config/sheets.csv).
 Keep the raw files with the processed tile indexes. See the [method decisions](docs/decisions.md)
 and [GPU instructions](docs/training.md). The [progress log](docs/progress.md) distinguishes
 completed checks from commands reserved for later phases.
+
+## Human review
+
+Follow the [field guide](labels/field-guide.pdf) for the exported CloudCompare
+tiles and use the [review log](labels/notes.md) for ambiguous cases. Keep edited
+copies in `labels/` and verify them with `pixi run annotation check`. Repeat
+the two specified cores blind a week later. The [interview notes](docs/interview-notes.md)
+distinguish the current validation findings from future human test results.
 
 ## Data and limits
 

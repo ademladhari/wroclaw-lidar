@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-27T01:41:19.200775+01:00",
+  "commit": "08b9bab26fc4c32c22df6c3d4f1e65e847fae895",
+  "hardware": "NVIDIA GeForce RTX 5060",
+  "torch": "2.9.1+cu128",
+  "config": "results/models.json",
+  "seconds": 11.305756400106475,
+  "runs": [
+    {
+      "run": "randlanet-none-20261226T225253169828Z",
+      "miou": 0.8437401755468645,
+      "checkpoint": "a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458",
+      "seed": 20261226
+    },
+    {
+      "run": "pointnet2-none-20261226T231621749379Z",
+      "miou": 0.8677141491270002,
+      "checkpoint": "ce7cb2e5dd45aa19627546c5d97cf647969862fab6dcdbe9082df788ac5079fc",
+      "seed": 20261226
+    },
+    {
+      "run": "randlanet-height-20261226T235130253803Z",
+      "miou": 0.8024446620972648,
+      "checkpoint": "62d9c9b78039ea95ec7bdd8f7b001290665ac428bae67c5b34ee01987aedc5bb",
+      "seed": 20261226
+    },
+    {
+      "run": "randlanet-intensity-20261227T000750346447Z",
+      "miou": 0.8316468585557869,
+      "checkpoint": "26441b53e0b590871b32fb2dc3da846af2cb3ae56255438ce3fa916791684d6a",
+      "seed": 20261226
+    },
+    {
+      "run": "randlanet-thin-20261227T002233526325Z",
+      "miou": 0.8433244265796012,
+      "checkpoint": "0c00557a9c22ae410a7b19ee05589164f2a237ec566e9558f5ca00be72305ada",
+      "seed": 20261226
+    },
+    {
+      "run": "randlanet-none-20261226T230424500672Z",
+      "miou": 0.8437401755468645,
+      "checkpoint": "a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458",
+      "seed": 20261226
+    }
+  ]
+}
