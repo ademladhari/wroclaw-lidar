@@ -120,6 +120,8 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - 2026-12-27 · [Full repeat](../results/runs/randlanet-none-20261226T230424500672Z/metrics.json) on the same RTX 5060, seed and configuration ran 46 epochs in 695.81 s. A Python comparison of all 46 validation records (including loss and confusion) found exact equality. Both runs selected epoch 38. `Get-FileHash` on both local best.pt files returned `a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458`. Eight epochs without an improvement triggered early stopping. This establishes repeatability on this machine only.
 
+- 2026-12-27 · The GPU suite ran `train --model pointnet2` and `train --drop height` on the same RTX 5060. [PointNet++](../results/runs/pointnet2-none-20261226T231621749379Z/metrics.json) reached 86.77% mean IoU and stopped after 41 epochs. [Without height](../results/runs/randlanet-height-20261226T235130253803Z/metrics.json) RandLA-Net reached 80.24% and stopped after 50 epochs. Both checkpoints passed SHA-256 verification. The [PointNet++ training preview](../results/runs/pointnet2-none-20261226T231621749379Z/training-view.png) uses the same core as the first model. Neither model scored test points.
+
 ## Steps 12, 13 and 15 · dependent on trained predictions
 
 - The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.
@@ -149,3 +151,7 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - 2026-12-27 · `pixi run --locked web-data --reference` built a [reference site](web.md) from eight GUGiK areas and 8,157 OSM fragments. [Inventory](../results/web-reference.json) records the vector archive at 1,868,860 bytes. All files are below 100 MB. No model results appear.
 - `node tests/map.cjs` with the loopback server and headless Chromium passed at 1360 × 820 and 390 × 844. PMTiles range requests returned 206. One local run reached idle in 1,723 ms and 1,033 ms respectively on the i7-13700. Public timing, real comparison layers, Potree and deployment remain unchecked.
+
+## Step 19 · interview preparation
+
+- [Working notes](interview-notes.md) include twenty questions and a 274-word walkthrough. A Python check resolved all local links. Update the answers after human review, test evaluation and building comparison. The map GIF and final README approval are outstanding.

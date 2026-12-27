@@ -1,0 +1,15 @@
+{
+  "run": "pointnet2-none-20261226T231621749379Z",
+  "split": "train",
+  "core_points": 189648,
+  "origin": [
+    6432050,
+    5664000
+  ],
+  "crs": "EPSG:2177",
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "config": "config/infer.yaml",
+  "seed": 20261226,
+  "date": "2026-12-27T01:06:22.571648+01:00",
+  "commit": "fbc87682212eb47a032fcae222f02455321644c7"
+}
