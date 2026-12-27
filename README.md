@@ -1,8 +1,8 @@
 # Wrocław LiDAR
 
-An airborne LiDAR study of Wrocław with a working offline reference atlas.
-The first RandLA-Net checkpoint has been trained. Human corrections, model
-comparisons, final evaluation and public deployment are in progress.
+PointNet++ reached [86.77% mean IoU and 92.74% building IoU](results/models.md)
+on sampled official validation labels in Wrocław. Human-corrected test scores
+and public deployment are pending.
 
 ![The Odra and central Wrocław, coloured by official GUGiK point class](results/inspection/odra-classes.png)
 
@@ -39,17 +39,43 @@ PMTiles archive. See the [reference build inventory](results/web-reference.json)
   labels. The geometry baseline scores every retained validation point. Direct
   comparison needs identical evaluation points. Both test sets are still sealed.
 
-![Official and predicted classes on a Stare Miasto training core](results/runs/randlanet-none-20261226T225253169828Z/training-view.png)
+## Model selection
 
-This [training sample](results/runs/randlanet-none-20261226T225253169828Z/training-view.json)
+| Model | Validation mIoU | Building IoU | Full-density seconds per km² |
+|---|---:|---:|---:|
+| [PointNet++](results/runs/pointnet2-none-20261226T231621749379Z/metrics.json) | 86.77% | 92.74% | [325.7](results/inference-speed.json) |
+| [RandLA-Net](results/runs/randlanet-none-20261226T225253169828Z/metrics.json) | 84.37% | 90.75% | [129.4](results/inference-speed.json) |
+
+PointNet++ led on validation mean IoU. RandLA-Net was faster on the
+[full-density timing sample](results/inference-speed.json), which excludes
+disk access. [All runs](results/models.md) include the height, intensity and
+density experiments and a separate repeat. The [model card](docs/model-card.md)
+describes the intended use and limitations.
+
+![Official and predicted classes on a Stare Miasto training core](results/runs/pointnet2-none-20261226T231621749379Z/training-view.png)
+
+This [training sample](results/runs/pointnet2-none-20261226T231621749379Z/training-view.json)
 illustrates possible building mistakes at the tree line and around parked vehicles.
 
 ## Pipeline
+
+```mermaid
+flowchart LR
+  A[GUGiK LAZ] --> B[Clean and split]
+  B --> C[Train and validate]
+  B --> D[Geometry baseline]
+  C --> E[Final evaluation]
+  D --> E
+  H[Human reference] --> E
+  E --> F[Roof footprints]
+  F --> G[OSM comparison and map]
+```
 
 ```sh
 pixi run check
 pixi run data
 pixi run pack
+pixi run pack --thin
 pixi run baseline
 pixi run -e model sanity
 ```

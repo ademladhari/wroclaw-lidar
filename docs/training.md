@@ -63,6 +63,8 @@ the whole project folder or any credentials.
 After all six full runs, use `pixi run experiments` followed by their six run directory
 paths. It verifies the checkpoints and budgets before writing `results/models.md`
 and `results/models.json`. The earlier standard RandLA-Net run is the primary one.
+Then run `.venv/Scripts/python.exe -m wroclaw_lidar.speed` with `PYTHONPATH=src`
+to append full-density validation timings to the table. Use a free GPU for timing.
 
 ## Implementation and checks
 

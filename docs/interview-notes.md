@@ -83,7 +83,9 @@ OpenStreetMap outlines in the local map today.
 15. **Which model did better?** [PointNet++](../results/runs/pointnet2-none-20261226T231621749379Z/metrics.json)
     led [standard RandLA-Net](../results/runs/randlanet-none-20261226T225253169828Z/metrics.json)
     on validation by about 2.40 percentage points. It took about 34.5 minutes
-    against 11.1 on the same GPU. The final choice includes all primary variants.
+    against 11.1 on the same GPU. [PointNet++ won](../results/models.md)
+    across all primary variants. Removing terrain-relative height cost
+    RandLA-Net 4.13 percentage points, more than removing intensity.
 16. **How reproducible was training?** The [repeat](../results/runs/randlanet-none-20261226T230424500672Z/metrics.json)
     matched the first RandLA-Net validation history and checkpoint hash on this
     RTX 5060. That does not guarantee identical results on different hardware.

@@ -1,0 +1,104 @@
+{
+  "device": "NVIDIA GeForce RTX 5060",
+  "config": "config/infer.yaml",
+  "seed": 20261226,
+  "date": "2026-12-27T01:37:56.772630+01:00",
+  "commit": "c59f8ece96275f8e749a7a32d9fece33379a3ebd",
+  "split": "validation",
+  "sheet": "6.148.12.03.3",
+  "crs": "EPSG:2177",
+  "cores": [
+    {
+      "origin": [
+        6431300,
+        5664000
+      ],
+      "count": 132243,
+      "buffered": 146731
+    },
+    {
+      "origin": [
+        6431350,
+        5664000
+      ],
+      "count": 117364,
+      "buffered": 140815
+    },
+    {
+      "origin": [
+        6431400,
+        5664000
+      ],
+      "count": 137366,
+      "buffered": 163696
+    }
+  ],
+  "runs": [
+    {
+      "name": "randlanet",
+      "run": "randlanet-none-20261226T225253169828Z",
+      "checkpoint": "a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458",
+      "seconds": [
+        0.31401570001617074,
+        0.30035279993899167,
+        0.3557796999812126
+      ],
+      "seconds_per_km2": 129.35309332485002
+    },
+    {
+      "name": "pointnet2",
+      "run": "pointnet2-none-20261226T231621749379Z",
+      "checkpoint": "ce7cb2e5dd45aa19627546c5d97cf647969862fab6dcdbe9082df788ac5079fc",
+      "seconds": [
+        0.7492646998725832,
+        0.8162680000532418,
+        0.8770970001351088
+      ],
+      "seconds_per_km2": 325.68396000812453
+    },
+    {
+      "name": "no-height",
+      "run": "randlanet-height-20261226T235130253803Z",
+      "checkpoint": "62d9c9b78039ea95ec7bdd8f7b001290665ac428bae67c5b34ee01987aedc5bb",
+      "seconds": [
+        0.33196299988776445,
+        0.3004650000948459,
+        0.3505776999518275
+      ],
+      "seconds_per_km2": 131.06742665792507
+    },
+    {
+      "name": "no-intensity",
+      "run": "randlanet-intensity-20261227T000750346447Z",
+      "checkpoint": "26441b53e0b590871b32fb2dc3da846af2cb3ae56255438ce3fa916791684d6a",
+      "seconds": [
+        0.3235480000730604,
+        0.3030781999696046,
+        0.35177560010924935
+      ],
+      "seconds_per_km2": 130.45357335358858
+    },
+    {
+      "name": "thin",
+      "run": "randlanet-thin-20261227T002233526325Z",
+      "checkpoint": "0c00557a9c22ae410a7b19ee05589164f2a237ec566e9558f5ca00be72305ada",
+      "seconds": [
+        0.33398430002853274,
+        0.3028069001156837,
+        0.3484491999261081
+      ],
+      "seconds_per_km2": 131.36538667604327
+    },
+    {
+      "name": "repeat",
+      "run": "randlanet-none-20261226T230424500672Z",
+      "checkpoint": "a73c841b1e163522a9e6cef7f29c10be10625ae16ae4783a56ba0c35e127c458",
+      "seconds": [
+        0.3278592999558896,
+        0.3553778000641614,
+        0.3991658000741154
+      ],
+      "seconds_per_km2": 144.3203866792222
+    }
+  ]
+}

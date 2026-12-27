@@ -19,7 +19,7 @@ of `pixi` or prepend `$env:Path = "$PWD\.tools;$env:Path"` in PowerShell.
 ## Phase 3 – Model
 - [x] 9. Dataset loader
 - [x] 10. Train RandLA-Net
-- [ ] 11. Train PointNet++ and run the comparisons
+- [x] 11. Train PointNet++ and run the comparisons
 - [ ] 12. Evaluate, analyse errors, classify the whole area
 
 ## Phase 4 – Buildings
@@ -107,7 +107,7 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 - `pixi run --locked check` passed 32 tests including sample selection, shape, orientation, feature bounds and denial of holdout loading. Seed 20261226 in [dataset.yaml](../config/dataset.yaml).
 - `pixi run --locked -e model sanity` at 134b9d4 loaded 1,438.12 training blocks/s on the local i7-13700 and overfit one block to 99.56% training accuracy. This is a pipeline sanity check only. [Loader measurements](../results/loader.json).
 
-## Step 10 checks and step 11 comparison underway
+## Steps 10 and 11 · completed model comparison
 
 - 2026-12-26 · `pixi run --locked -e model python -m pytest -q tests/test_models.py` passed two model tests covering finite outputs, gradients and isolation between batch members.
 - `pixi run --locked -e model train --smoke --model randlanet` and the same command with `pointnet2` completed one training batch and one validation batch on the i7-13700 and reloaded the best weights. Seed 20261226, [training configuration](../config/train.yaml), implementation at 0e0ad07. No full model scores or test-set evaluations.
@@ -122,7 +122,10 @@ sets are now sealed. Record each authorised annotation or evaluation access.
 
 - 2026-12-27 · The GPU suite ran `train --model pointnet2` and `train --drop height` on the same RTX 5060. [PointNet++](../results/runs/pointnet2-none-20261226T231621749379Z/metrics.json) reached 86.77% mean IoU and stopped after 41 epochs. [Without height](../results/runs/randlanet-height-20261226T235130253803Z/metrics.json) RandLA-Net reached 80.24% and stopped after 50 epochs. Both checkpoints passed SHA-256 verification. The [PointNet++ training preview](../results/runs/pointnet2-none-20261226T231621749379Z/training-view.png) uses the same core as the first model. Neither model scored test points.
 
-## Steps 12, 13 and 15 · dependent on trained predictions
+- 2026-12-27 · `python -m wroclaw_lidar.suite` finished `--drop intensity` and `--thin` then compared all six completed runs on 545 identical validation blocks. [Comparison table](../results/models.md) and [selection record](../results/models.json) include configurations and checkpoint hashes. PointNet++ won with 86.77% mean IoU and 92.74% building IoU. Verified all six saved checkpoints with SHA-256. No human or official test scores were used.
+- `python -m wroclaw_lidar.speed` on c59f8ec, seed 20261226, RTX 5060, [config](../config/infer.yaml), measured [full-density speed](../results/inference-speed.json) on three validation cores with 386,973 returns. PointNet++ took 325.7 s/km² and standard RandLA-Net 129.4 s/km². These short measurements exclude disk I/O. Model selection remains frozen.
+
+## Steps 12, 13 and 15 · dependent on human labels and final predictions
 
 - The final evaluation and inference await trained models and manual labels. No test metrics have been produced. The footprint module requires model prediction dimensions and rejects raw survey labels.
 - The new GPU environment passed `uv pip check` and a CUDA tensor calculation on the RTX 5060. `pixi run --locked check` passed 40 tests including posterior averaging, padding and missing votes. The integration test round-trips the buffered training tile through LAZ and checks all original fields, the CRS and three extra dimensions. Full-area inference has not run.

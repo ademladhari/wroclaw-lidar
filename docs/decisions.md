@@ -79,6 +79,7 @@
 - Check the exported annotation hashes before aligning corrected records. Use the first pass for final scoring. The blind repeat is only for measuring consistency. Keep check results separate from the training runs. Freeze the winner before reading a test point.
 - Score every retained return on the two held-out splits. Reuse predictions for the eight corrected cores with their edited targets. Use the previously scored corrected geometry baseline, whose context stops at the annotation boundary. Count the official self-comparison only as an alignment check. Compute mean IoU over classes present in either prediction or reference. Rank the selected model's worst 30 cores once each, preferring the human reference when available. A disagreement image is evidence for review and cannot by itself prove a temporal change.
 - Run PDAL in separate per-sheet processes and CUDA in the local GPU environment. Cache intermediate tables and images under data/final to resume an interrupted evaluation. Reject changed inputs and prevent a second run after the aggregate is written.
+- The first sheet in the manifest had no validation cores, so the first timing attempt stopped. Choose the first sheet with at least three validation cores in manifest order. Warm up each model once and time the same three complete windows. The speed estimate excludes disk operations. The fastest model did not have the highest validation mIoU. Keep the predeclared selection criterion and use PointNet++ for final mapping.
 
 ## Web packaging · 2026-12-27
 
