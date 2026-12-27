@@ -15,13 +15,19 @@ import yaml
 from .download import MANIFEST, load
 from .experiments import RUNS
 from .infer import CONFIG, Predictor, windows
+from .tiles import metadata
 from .voting import vote
 
 
 def main() -> None:
     report = json.loads(Path("results/models.json").read_text())
     cfg = yaml.safe_load(CONFIG.read_text())
-    sheet = load(MANIFEST)[0]
+    for sheet in load(MANIFEST):
+        with np.load(metadata(sheet)) as index:
+            if np.count_nonzero(index["split"] == 1) >= 3:
+                break
+    else:
+        raise ValueError("No sheet with three validation cores")
     stats = json.loads(Path("results/blocks.json").read_text())["intensity"][sheet.survey_date]
     samples = []
     for x, y, p, _, window in windows(sheet, {"validation"}, cfg):
